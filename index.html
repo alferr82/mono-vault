@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MonoVault — Gear &amp; Manual Telemetry</title>
+  <meta name="theme-color" content="#0b0e13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MonoVault" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Hiragino Kaku Gothic ProN"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"SF Mono"', 'Menlo', 'monospace']
+          },
+          colors: {
+            tele: {
+              bg: '#0b0e13',
+              surface: '#131720',
+              panel: '#1a202c',
+              border: '#283142',
+              muted: '#8b95a7',
+              text: '#e6ebf2',
+              amber: '#f59e0b',
+              cyan: '#38bdf8',
+              emerald: '#10b981',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { border-radius: 0 !important; }
+    html, body {
+      background-color: #0b0e13;
+      color: #e6ebf2;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (min-width: 640px) {
+      input, select, textarea { font-size: 14px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 sm:pb-8">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#0d1117]/95 backdrop-blur border-b border-tele-border">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 border border-amber-500/60 bg-amber-500/10 flex items-center justify-center shrink-0">
+          <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-wider uppercase truncate">MonoVault</h1>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 border border-tele-border bg-tele-surface text-tele-cyan">v1.0</span>
+          </div>
+          <p class="text-[10px] font-mono text-tele-muted uppercase tracking-widest hidden sm:block">Personal Gear &amp; Manual Telemetry</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnOpenAdd" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-[#0b0e13] text-xs font-bold px-3 py-2 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>登録</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden sm:block border-t border-tele-border bg-tele-surface" aria-label="メインナビゲーション">
+      <div class="max-w-5xl mx-auto px-4 flex">
+        <button type="button" data-view="inventory" class="nav-btn px-4 py-2.5 text-xs font-bold tracking-wider border-b-2 transition inline-flex items-center gap-1.5">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>一覧
+        </button>
+        <button type="button" data-view="care" class="nav-btn px-4 py-2.5 text-xs font-bold tracking-wider border-b-2 transition inline-flex items-center gap-1.5">
+          <i data-lucide="wrench" class="w-3.5 h-3.5"></i>消耗品・期限
+        </button>
+        <button type="button" data-view="groups" class="nav-btn px-4 py-2.5 text-xs font-bold tracking-wider border-b-2 transition inline-flex items-center gap-1.5">
+          <i data-lucide="folder-tree" class="w-3.5 h-3.5"></i>場所・メーカー
+        </button>
+        <button type="button" data-view="import" class="nav-btn px-4 py-2.5 text-xs font-bold tracking-wider border-b-2 transition inline-flex items-center gap-1.5">
+          <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>取込
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+
+    <!-- ==================== VIEW 1: INVENTORY ==================== -->
+    <section id="view-inventory" class="app-view space-y-4">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="bg-tele-surface border border-tele-border p-3">
+          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">ACTIVE ITEMS</div>
+          <div class="text-2xl font-mono font-bold tabular-nums text-tele-text mt-1" id="kpiActive">0</div>
+        </div>
+        <div class="bg-tele-surface border border-tele-border p-3">
+          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">MANUALS LINKED</div>
+          <div class="text-2xl font-mono font-bold tabular-nums text-tele-cyan mt-1" id="kpiManuals">0</div>
+        </div>
+        <div class="bg-tele-surface border border-tele-border p-3">
+          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">UNDER WARRANTY</div>
+          <div class="text-2xl font-mono font-bold tabular-nums text-emerald-400 mt-1" id="kpiWarranty">0</div>
+        </div>
+        <div class="bg-tele-surface border border-tele-border p-3">
+          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">CONSUMABLES</div>
+          <div class="text-2xl font-mono font-bold tabular-nums text-amber-400 mt-1" id="kpiConsumables">0</div>
+        </div>
+      </div>
+
+      <!-- Filter Panel -->
+      <div class="bg-tele-surface border border-tele-border p-3 space-y-2.5">
+        <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="relative sm:col-span-5">
+            <i data-lucide="search" class="w-4 h-4 text-tele-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="search" placeholder="製品名・型番・メーカー・消耗品・メモで検索..." class="w-full pl-8 pr-3 py-2 bg-tele-bg border border-tele-border text-tele-text placeholder-tele-muted focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="locationFilter" aria-label="設置場所絞り込み" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
+              <option value="all">すべての場所</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <select id="statusFilter" aria-label="ステータス絞り込み" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
+              <option value="active_all">使用中・保管中</option>
+              <option value="all">全ステータス</option>
+              <option value="active">使用中のみ</option>
+              <option value="stored">保管中</option>
+              <option value="selling">売却・処分予定</option>
+              <option value="disposed">手放し済</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <select id="sortSelect" aria-label="並び替え" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
+              <option value="pinned_updated">ピン・更新順</option>
+              <option value="purchase_desc">新しい順</option>
+              <option value="purchase_asc">古い順</option>
+              <option value="name_asc">製品名順</option>
+              <option value="maker_asc">メーカー順</option>
+            </select>
+          </div>
+        </div>
+        <div id="activeFilterNotice" class="hidden flex items-center justify-between text-xs bg-tele-bg border border-tele-cyan/40 px-2.5 py-1.5 text-tele-cyan">
+          <span id="activeFilterText"></span>
+          <button id="btnClearExtraFilter" type="button" class="underline font-bold">解除</button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-tele-surface border border-dashed border-tele-border p-10 text-center space-y-3">
+        <p class="text-sm font-semibold text-tele-text">条件に一致するアイテムがありません</p>
+        <p class="text-xs text-tele-muted">フィルターを解除するか、右上の「登録」または「取込」タブから追加してください。</p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CONSUMABLES & LIFECYCLE ==================== -->
+    <section id="view-care" class="app-view hidden space-y-4">
+      <!-- Consumables Quick Copy List -->
+      <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
+        <div class="border-b border-tele-border pb-2 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-tele-text">CONSUMABLES（消耗品・交換パーツ一覧）</h2>
+            <p class="text-[11px] text-tele-muted">フィルター・電池・替刃など。買い出し時に型番を1タップでコピーできます</p>
+          </div>
+          <span id="careConsumablesCount" class="font-mono text-xs text-amber-400 font-bold">0件</span>
+        </div>
+        <div id="careConsumablesList" class="space-y-2"></div>
+      </div>
+
+      <!-- Warranty & Age Monitor -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
+          <div class="border-b border-tele-border pb-2">
+            <h2 class="text-sm font-bold text-tele-text">WARRANTY TRACKER（保証期限）</h2>
+            <p class="text-[11px] text-tele-muted">保証期限が設定されているアイテムの残日数</p>
+          </div>
+          <div id="careWarrantyList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
+          <div class="border-b border-tele-border pb-2">
+            <h2 class="text-sm font-bold text-tele-text">RECENT MAINTENANCE LOGS（最近のメンテ履歴）</h2>
+            <p class="text-[11px] text-tele-muted">フィルター交換・掃除・トラブル対処などの記録</p>
+          </div>
+          <div id="careLogsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LOCATIONS & MAKERS ==================== -->
+    <section id="view-groups" class="app-view hidden space-y-4">
+      <div class="bg-tele-surface border border-tele-border p-3 flex items-center justify-between gap-2">
+        <div class="flex gap-1">
+          <button type="button" data-group-tab="location" class="group-tab-btn px-3 py-1.5 text-xs font-bold border transition">設置場所別</button>
+          <button type="button" data-group-tab="maker" class="group-tab-btn px-3 py-1.5 text-xs font-bold border transition">メーカー別</button>
+        </div>
+        <div class="text-[11px] font-mono text-tele-muted">クリックで絞込・名寄せ可</div>
+      </div>
+
+      <div id="groupList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="groupEmpty" class="hidden bg-tele-surface border border-dashed border-tele-border p-10 text-center text-xs text-tele-muted">
+        該当するデータがありません。
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: IMPORT & BACKUP ==================== -->
+    <section id="view-import" class="app-view hidden space-y-4">
+      <!-- Gemini Prompt Card -->
+      <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2 border-b border-tele-border pb-2">
+          <div>
+            <h2 class="text-sm font-bold text-tele-text">GEMINI JSON 抽出プロンプト</h2>
+            <p class="text-[11px] text-tele-muted">銘板の写真・レシート・型番と一緒にGeminiへ貼ると、公式取説URLや消耗品込みのJSONを生成できます</p>
+          </div>
+          <button id="btnCopyPrompt" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-tele-cyan/20 border border-tele-cyan/60 text-tele-cyan hover:bg-tele-cyan/30 text-xs font-bold transition shrink-0">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
+          </button>
+        </div>
+        <pre id="geminiPromptText" class="text-[11px] font-mono bg-tele-bg border border-tele-border p-3 overflow-x-auto whitespace-pre-wrap text-tele-muted max-h-52"></pre>
+      </div>
+
+      <!-- Paste / File JSON Import -->
+      <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
+        <div class="border-b border-tele-border pb-2">
+          <h2 class="text-sm font-bold text-tele-text">JSON 取込（貼り付け / ファイル）</h2>
+          <p class="text-[11px] text-tele-muted">既存データを上書きせず安全に追加マージします（配列JSON・単一オブジェクトJSON両対応）</p>
+        </div>
+        <textarea id="jsonPasteArea" rows="6" placeholder='{"category":"appliance","name":"加湿空気清浄機","maker":"DAIKIN","model":"MCK705AY-T",...}' class="w-full p-3 font-mono text-xs bg-tele-bg border border-tele-border text-tele-text placeholder-tele-muted focus:outline-none focus:border-amber-500"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnImportPaste" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#0b0e13] text-xs font-bold transition">
+            <i data-lucide="check-square" class="w-4 h-4"></i>貼り付けJSONを取込
+          </button>
+          <button id="btnPasteClipboard" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 border border-tele-border bg-tele-panel hover:bg-tele-border text-tele-text text-xs font-semibold transition">
+            <i data-lucide="clipboard-paste" class="w-4 h-4"></i>クリップボードから貼付
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 border border-tele-border bg-tele-panel hover:bg-tele-border text-tele-text text-xs font-semibold cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>JSONファイル読込
+            <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Backup Export & Seed Restore -->
+      <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
+        <div class="border-b border-tele-border pb-2">
+          <h2 class="text-sm font-bold text-tele-text">バックアップ保存・初期データ</h2>
+          <p class="text-[11px] text-tele-muted">全アイテムとメンテ履歴・写真を `mono_vault_backup_v1` 形式で書き出します</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnExportBackup" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 bg-tele-panel hover:bg-tele-border border border-tele-border text-tele-text text-xs font-bold transition">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>全データをJSONバックアップ保存
+          </button>
+          <button id="btnRestoreKeepSeed" type="button" class="inline-flex items-center gap-2 px-3 py-2.5 bg-tele-bg hover:bg-tele-panel border border-tele-border text-tele-muted hover:text-white text-xs font-semibold transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Keep所有家電リスト(6件)を補完追加
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0d1117]/95 backdrop-blur border-t border-tele-border grid grid-cols-4">
+    <button type="button" data-view="inventory" class="nav-btn-m py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold">
+      <i data-lucide="layout-grid" class="w-4 h-4"></i><span>一覧</span>
+    </button>
+    <button type="button" data-view="care" class="nav-btn-m py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold">
+      <i data-lucide="wrench" class="w-4 h-4"></i><span>消耗品</span>
+    </button>
+    <button type="button" data-view="groups" class="nav-btn-m py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold">
+      <i data-lucide="folder-tree" class="w-4 h-4"></i><span>場所・他</span>
+    </button>
+    <button type="button" data-view="import" class="nav-btn-m py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold">
+      <i data-lucide="download-cloud" class="w-4 h-4"></i><span>取込</span>
+    </button>
+  </nav>
+
+  <!-- ==================== EDITOR MODAL ==================== -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-tele-surface border border-tele-border w-full sm:max-w-2xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-tele-border flex items-center justify-between bg-[#0d1117] shrink-0">
+        <h2 id="editorTitle" class="text-sm font-bold tracking-wider uppercase text-tele-text">新規アイテム登録</h2>
+        <button id="btnCloseEditor" type="button" class="p-1 text-tele-muted hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="itemForm" class="overflow-y-auto px-4 py-4 space-y-4 flex-1">
+        <input type="hidden" id="fieldId" />
+
+        <!-- Category Switcher -->
+        <div>
+          <div class="text-[11px] font-mono text-tele-muted mb-1.5 uppercase">CATEGORY</div>
+          <div id="editorCategoryGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-1"></div>
+        </div>
+
+        <!-- Basic Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="fieldName" class="block text-[11px] font-mono text-tele-muted mb-1">製品名 *</label>
+            <input id="fieldName" type="text" required placeholder="例：加湿空気清浄機 / 電気ケトル / Mac mini" class="w-full px-3 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label for="fieldMaker" class="block text-[11px] font-mono text-tele-muted mb-1">メーカー・ブランド</label>
+            <input id="fieldMaker" type="text" placeholder="例：DAIKIN / 象印(ZOJIRUSHI) / SHARP" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="fieldModel" class="block text-[11px] font-mono text-tele-muted mb-1">型番（機種番号）</label>
+            <input id="fieldModel" type="text" placeholder="例：MCK705AY-T / CK-DC10AM" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label for="fieldSerial" class="block text-[11px] font-mono text-tele-muted mb-1">製造番号（S/N）</label>
+            <input id="fieldSerial" type="text" placeholder="例：755081 / 65R19982" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="fieldLocation" class="block text-[11px] font-mono text-tele-muted mb-1">設置場所・保管場所</label>
+            <input id="fieldLocation" type="text" list="locationSuggestions" placeholder="例：リビング・空調 / キッチン / デスク" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500" />
+            <datalist id="locationSuggestions">
+              <option value="リビング・空調"></option>
+              <option value="キッチン"></option>
+              <option value="洗面所・ランドリー"></option>
+              <option value="デスク・書斎"></option>
+              <option value="寝室"></option>
+              <option value="外出・携帯"></option>
+              <option value="クローゼット・保管"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label for="fieldStatus" class="block text-[11px] font-mono text-tele-muted mb-1">ステータス</label>
+            <select id="fieldStatus" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text">
+              <option value="active">使用中</option>
+              <option value="stored">保管中</option>
+              <option value="selling">売却・処分予定</option>
+              <option value="disposed">手放し済</option>
+            </select>
+          </div>
+          <div>
+            <label for="fieldMfgYear" class="block text-[11px] font-mono text-tele-muted mb-1">製造年（西暦・任意）</label>
+            <input id="fieldMfgYear" type="number" min="1980" max="2040" placeholder="例：2025" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono" />
+          </div>
+
+          <div>
+            <label for="fieldPurchaseDate" class="block text-[11px] font-mono text-tele-muted mb-1">購入日</label>
+            <input id="fieldPurchaseDate" type="date" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text" />
+          </div>
+          <div>
+            <label for="fieldWarrantyUntil" class="block text-[11px] font-mono text-tele-muted mb-1">保証期限（メーカー/延長）</label>
+            <input id="fieldWarrantyUntil" type="date" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text" />
+          </div>
+
+          <div>
+            <label for="fieldStore" class="block text-[11px] font-mono text-tele-muted mb-1">購入店舗・サイト</label>
+            <input id="fieldStore" type="text" placeholder="例：ヨドバシ / Amazon / 公式ストア" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text" />
+          </div>
+          <div>
+            <label for="fieldPrice" class="block text-[11px] font-mono text-tele-muted mb-1">購入価格（円・任意）</label>
+            <input id="fieldPrice" type="number" min="0" step="1" placeholder="例：49800" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono" />
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div class="bg-tele-bg border border-tele-border p-3 space-y-2.5">
+          <div class="text-[11px] font-mono text-tele-cyan uppercase">MANUAL &amp; SUPPORT LINKS</div>
+          <div>
+            <label for="fieldManualUrl" class="block text-[11px] font-mono text-tele-muted mb-1">取扱説明書 URL（公式PDF / 取説ページ）</label>
+            <input id="fieldManualUrl" type="url" placeholder="https://..." class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text font-mono text-xs focus:outline-none focus:border-tele-cyan" />
+          </div>
+          <div>
+            <label for="fieldSupportUrl" class="block text-[11px] font-mono text-tele-muted mb-1">サポート / 商品ページ / 消耗品購入 URL（任意）</label>
+            <input id="fieldSupportUrl" type="url" placeholder="https://..." class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text font-mono text-xs focus:outline-none focus:border-tele-cyan" />
+          </div>
+        </div>
+
+        <!-- Consumables & Accessories -->
+        <div class="space-y-3">
+          <div>
+            <label for="fieldConsumables" class="block text-[11px] font-mono text-tele-muted mb-1">消耗品・交換パーツ（1行につき1つ・例：交換用集塵フィルター：KAFP102A4（10年目安））</label>
+            <textarea id="fieldConsumables" rows="2" placeholder="交換用集塵フィルター：KAFP102A4（10年目安）" class="w-full px-3 py-2 bg-tele-bg border border-tele-border text-tele-text"></textarea>
+          </div>
+          <div>
+            <label for="fieldAccessories" class="block text-[11px] font-mono text-tele-muted mb-1">付属品・外箱・保証書保管場所（任意）</label>
+            <input id="fieldAccessories" type="text" placeholder="例：元箱あり / 保証書ファイルA / リモコン電池単4×2" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text" />
+          </div>
+        </div>
+
+        <!-- Photo & Pin -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-tele-bg border border-tele-border p-3">
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-tele-border bg-tele-panel hover:bg-tele-border text-xs font-bold cursor-pointer">
+              <i data-lucide="camera" class="w-4 h-4"></i>本体・銘板写真
+              <input id="fieldPhoto" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btnRemovePhoto" type="button" class="hidden text-xs text-rose-400 hover:underline">写真削除</button>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 border border-tele-border bg-tele-surface">
+            <input id="fieldPinned" type="checkbox" class="sr-only" />
+            <i data-lucide="pin" id="pinIcon" class="w-4 h-4 text-tele-muted"></i>
+            <span class="text-xs font-bold">上部にピン留め</span>
+          </label>
+        </div>
+        <div id="photoPreviewWrap" class="hidden">
+          <img id="photoPreview" alt="プレビュー" class="h-32 w-32 object-cover border border-tele-border" />
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="fieldNotes" class="block text-[11px] font-mono text-tele-muted mb-1">備考・スペックメモ</label>
+          <textarea id="fieldNotes" rows="3" placeholder="容量、カラー、注意点、設定メモなど..." class="w-full px-3 py-2 bg-tele-bg border border-tele-border text-tele-text"></textarea>
+        </div>
+      </form>
+
+      <div class="px-4 py-3 border-t border-tele-border bg-[#0d1117] flex justify-end gap-2 shrink-0">
+        <button id="btnCancelEditor" type="button" class="px-4 py-2 border border-tele-border text-xs font-semibold text-tele-muted hover:text-white">キャンセル</button>
+        <button id="btnSaveItem" type="button" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-[#0b0e13] text-xs font-bold">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DETAIL MODAL ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-tele-surface border border-tele-border w-full sm:max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-tele-border bg-[#0d1117] flex items-start justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div id="detailBadges" class="flex flex-wrap gap-1 mb-1"></div>
+          <h2 id="detailName" class="text-base font-bold text-tele-text break-words"></h2>
+          <p id="detailMaker" class="text-xs text-tele-muted mt-0.5"></p>
+        </div>
+        <button id="btnCloseDetail" type="button" class="p-1 text-tele-muted hover:text-white shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="overflow-y-auto px-4 py-4 space-y-4 flex-1">
+        <div id="detailPhotoWrap" class="hidden">
+          <img id="detailPhoto" alt="アイテム写真" class="w-full max-h-56 object-cover border border-tele-border" />
+        </div>
+
+        <!-- Quick Action Strip: Manual / Support / Model Copy -->
+        <div class="space-y-2">
+          <div id="detailLinksBar" class="flex flex-wrap gap-2"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono text-tele-muted">MODEL / 型番</div>
+                <div id="detailModelText" class="text-sm font-mono font-bold text-amber-400 truncate">—</div>
+              </div>
+              <button id="btnDetailCopyModel" type="button" class="px-2.5 py-1.5 border border-tele-border bg-tele-surface hover:bg-tele-panel text-xs font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
+              </button>
+            </div>
+            <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono text-tele-muted">SERIAL / 製造番号</div>
+                <div id="detailSerialText" class="text-sm font-mono font-bold text-tele-text truncate">—</div>
+              </div>
+              <button id="btnDetailCopySerial" type="button" class="px-2.5 py-1.5 border border-tele-border bg-tele-surface hover:bg-tele-panel text-xs font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meta Grid -->
+        <div id="detailMetaGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+
+        <!-- Consumables -->
+        <div id="detailConsumablesWrap" class="hidden bg-tele-bg border border-amber-500/40 p-3 space-y-2">
+          <div class="text-[10px] font-mono text-amber-400 uppercase">CONSUMABLES（消耗品・交換パーツ）</div>
+          <div id="detailConsumablesList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Notes -->
+        <div id="detailNotesWrap" class="hidden bg-tele-bg border border-tele-border p-3 space-y-1">
+          <div class="text-[10px] font-mono text-tele-muted uppercase">NOTES / 備考</div>
+          <p id="detailNotes" class="text-xs sm:text-sm text-tele-text whitespace-pre-wrap leading-relaxed"></p>
+        </div>
+
+        <!-- Maintenance Log -->
+        <div class="bg-tele-bg border border-tele-border p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono text-tele-cyan uppercase">MAINTENANCE / 履歴メモ</span>
+            <span id="detailLogsCount" class="text-[10px] font-mono text-tele-muted">0件</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-1.5">
+            <input id="logDateInput" type="date" class="sm:w-36 px-2 py-1.5 bg-tele-surface border border-tele-border text-tele-text text-xs" />
+            <input id="logTextInput" type="text" placeholder="例：フィルター清掃 / 電池交換 / エラー対処" class="flex-1 px-2.5 py-1.5 bg-tele-surface border border-tele-border text-tele-text text-xs focus:outline-none focus:border-tele-cyan" />
+            <button id="btnAddLog" type="button" class="px-3 py-1.5 bg-tele-cyan/20 border border-tele-cyan/60 text-tele-cyan hover:bg-tele-cyan/30 text-xs font-bold shrink-0">追記</button>
+          </div>
+          <div id="detailLogsList" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-tele-border bg-[#0d1117] flex items-center justify-between shrink-0">
+        <button id="btnDetailDelete" type="button" class="inline-flex items-center gap-1 text-xs text-rose-400 hover:underline font-bold">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>削除
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnDetailPin" type="button" class="inline-flex items-center gap-1 px-3 py-2 border border-tele-border text-xs font-bold"></button>
+          <button id="btnDetailEdit" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#0b0e13] text-xs font-bold">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>編集する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GROUP RENAME / MERGE MODAL ==================== -->
+  <div id="groupModal" class="fixed inset-0 z-[60] hidden bg-black/75 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-tele-surface border border-tele-border w-full max-w-sm p-4 space-y-3">
+      <h3 class="text-sm font-bold text-tele-text" id="groupModalTitle">名寄せ・名前変更</h3>
+      <p class="text-[11px] text-tele-muted">既存の別の名前に変更すると、全アイテムを自動で統合します。</p>
+      <input id="groupRenameInput" type="text" class="w-full px-3 py-2 bg-tele-bg border border-tele-border text-tele-text" />
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelGroup" type="button" class="px-3 py-1.5 border border-tele-border text-xs text-tele-muted">キャンセル</button>
+        <button id="btnSaveGroupRename" type="button" class="px-4 py-1.5 bg-amber-500 text-[#0b0e13] text-xs font-bold">適用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[70] hidden bg-black/75 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-tele-surface border border-tele-border w-full max-w-sm p-4 space-y-3">
+      <h3 id="confirmTitle" class="text-sm font-bold text-tele-text">確認</h3>
+      <p id="confirmMessage" class="text-xs text-tele-muted"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-3 py-1.5 border border-tele-border text-xs text-tele-muted">キャンセル</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-1.5 bg-rose-600 text-white text-xs font-bold">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-16 sm:bottom-5 left-1/2 -translate-x-1/2 z-[80] hidden bg-amber-500 text-[#0b0e13] text-xs font-bold px-4 py-2 border border-amber-300 shadow-lg"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mono_vault_items_v1';
+
+      const CATEGORIES = {
+        appliance: { id: 'appliance', label: '家電', short: '家電', color: '#f59e0b', badge: 'border-amber-500/60 text-amber-300 bg-amber-500/10' },
+        gadget:    { id: 'gadget',    label: 'PC・ガジェット', short: 'PC・ガジェット', color: '#38bdf8', badge: 'border-sky-500/60 text-sky-300 bg-sky-500/10' },
+        av:        { id: 'av',        label: 'AV・カメラ', short: 'AV・カメラ', color: '#a78bfa', badge: 'border-violet-500/60 text-violet-300 bg-violet-500/10' },
+        hobby:     { id: 'hobby',     label: '趣味・スポーツ', short: '趣味・スポーツ', color: '#10b981', badge: 'border-emerald-500/60 text-emerald-300 bg-emerald-500/10' },
+        home:      { id: 'home',      label: '住設・その他', short: '住設・その他', color: '#94a3b8', badge: 'border-slate-500/60 text-slate-300 bg-slate-500/10' }
+      };
+      const CATEGORY_ORDER = ['appliance', 'gadget', 'av', 'hobby', 'home'];
+
+      const STATUS_MAP = {
+        active:   { label: '使用中', badge: 'border-emerald-500/50 text-emerald-300 bg-emerald-500/10' },
+        stored:   { label: '保管中', badge: 'border-sky-500/50 text-sky-300 bg-sky-500/10' },
+        selling:  { label: '売却・処分予定', badge: 'border-amber-500/50 text-amber-300 bg-amber-500/10' },
+        disposed: { label: '手放し済', badge: 'border-tele-border text-tele-muted bg-tele-bg' }
+      };
+
+      // Initial seed imported from Google Keep "所有家電リスト"
+      const KEEP_SEED_ITEMS = [
+        {
+          id: 'keep-daikin-mck705ay-t',
+          category: 'appliance',
+          name: '加湿空気清浄機',
+          maker: 'DAIKIN',
+          model: 'MCK705AY-T',
+          serial: '',
+          location: 'リビング・空調',
+          status: 'active',
+          mfgYear: '2025',
+          purchaseDate: '',
+          warrantyUntil: '',
+          store: '',
+          price: '',
+          manualUrl: 'https://www.daikincc.com/',
+          supportUrl: '',
+          consumables: ['交換用集塵フィルター：KAFP102A4（10年目安）'],
+          accessories: '',
+          notes: '2025年製',
+          photo: '',
+          pinned: false,
+          logs: [],
+          updatedAt: '2026-12-06'
+        },
+        {
+          id: 'keep-zojirushi-ck-dc10am',
+          category: 'appliance',
+          name: '電気ケトル',
+          maker: '象印(ZOJIRUSHI)',
+          model: 'CK-DC10AM',
+          serial: '755081',
+          location: 'キッチン',
+          status: 'active',
+          mfgYear: '2025',
+          purchaseDate: '',
+          warrantyUntil: '',
+          store: '',
+          price: '',
+          manualUrl: 'https://www.zojirushi.co.jp/toiawase/manual/',
+          supportUrl: '',
+          consumables: [],
+          accessories: '',
+          notes: '容量1.0L、ソフトブラック、2025年製',
+          photo: '',
+          pinned: false,
+          logs: [],
+          updatedAt: '2026-12-06'
+        },
+        {
+          id: 'keep-zojirushi-np-na10',
+          category: 'appliance',
+          name: '炊飯器',
+          maker: '象印(ZOJIRUSHI)',
+          model: 'NP-NA10',
+          serial: '1300327',
+          location: 'キッチン',
+          status: 'active',
+          mfgYear: '',
+          purchaseDate: '',
+          warrantyUntil: '',
+          store: '',
+          price: '',
+          manualUrl: 'https://www.zojirushi.co.jp/toiawase/manual/',
+          supportUrl: '',
+          consumables: [],
+          accessories: '',
+          notes: '圧力IH炊飯ジャー',
+          photo: '',
+          pinned: false,
+          logs: [],
+          updatedAt: '2026-12-06'
+        },
+        {
+          id: 'keep-sharp-ax-ca400',
+          category: 'appliance',
+          name: 'ウォーターオーブン（ヘルシオ）',
+          maker: 'SHARP',
+          model: 'AX-CA400',
+          serial: '',
+          location: 'キッチン',
+          status: 'active',
+          mfgYear: '',
+          purchaseDate: '',
+          warrantyUntil: '',
+          store: '',
+          price: '',
+          manualUrl: 'https://jp.sharp/support/healsio/',
+          supportUrl: '',
+          consumables: [],
+          accessories: '',
+          notes: 'レッド系',
+          photo: '',
+          pinned: false,
+          logs: [],
+          updatedAt: '2026-12-06'
+        },
+        {
+          id: 'keep-sharp-es-tx8e',
+          category: 'appliance',
+          name: 'タテ型洗濯乾燥機',
+          maker: 'SHARP',
+          model: 'ES-TX8E',
+          serial: '',
+          location: '洗面所・ランドリー',
+          status: 'active',
+          mfgYear: '',
+          purchaseDate: '',
+          warrantyUntil: '',
+          store: '',
+          price: '',
+          manualUrl: 'https://jp.sharp/support/washer/',
+          supportUrl: '',
+          consumables: [],
+          accessories: '',
+          notes: '洗濯8kg / 乾燥4.5kg',
+          photo: '',
+          pinned: false,
+          logs: [],
+          updatedAt: '2026-12-06'
+        },
+        {
+          id: 'keep-toshiba-40v30',
+          category: 'av',
+          name: '液晶カラーテレビ',
+          maker: 'TOSHIBA（REGZA）',
+          model: '40V30',
+          serial: '65R19982',
+          location: 'リビング・空調',
+          status: 'active',
+          mfgYear: '',
+          purchaseDate: '',
+          warrantyUntil: '',
+          store: '',
+          price: '',
+          manualUrl: 'https://www.regza.com/support/manual/',
+          supportUrl: '',
+          consumables: [],
+          accessories: '',
+          notes: '40V型、年間消費電力量 52kWh/年',
+          photo: '',
+          pinned: false,
+          logs: [],
+          updatedAt: '2026-12-06'
+        }
+      ];
+
+      const GEMINI_PROMPT = `添付の写真（銘板・本体・レシート等）または製品情報をもとに、所有物管理アプリ「MonoVault」取込用のJSONを作成してください。
+公式の取扱説明書ページまたはPDFのURL、交換用フィルター・電池などの主要消耗品型番も調べて埋めてください。
+象印のメーカー名は「象印(ZOJIRUSHI)」としてください。出力はJSONコードブロックのみにしてください。
+
+category の選択肢:
+- "appliance" (家電)
+- "gadget" (PC・ガジェット)
+- "av" (AV・カメラ)
+- "hobby" (趣味・スポーツ)
+- "home" (住設・その他)
+
+JSONスキーマ:
+{
+  "category": "appliance",
+  "name": "製品名（例：加湿空気清浄機）",
+  "maker": "メーカー名",
+  "model": "型番（機種番号）",
+  "serial": "製造番号（わかる場合）",
+  "location": "設置場所（例：リビング・空調 / キッチン / デスク・書斎）",
+  "status": "active",
+  "mfgYear": "2025",
+  "purchaseDate": "YYYY-MM-DD",
+  "warrantyUntil": "YYYY-MM-DD",
+  "store": "購入店舗",
+  "price": "",
+  "manualUrl": "公式取扱説明書URL",
+  "supportUrl": "公式サポートURL（任意）",
+  "consumables": ["交換用フィルター：型番（目安）"],
+  "accessories": "付属品・外箱メモ",
+  "notes": "カラー・主な仕様・備考"
+}`;
+
+      // State
+      let items = [];
+      let state = {
+        view: 'inventory',
+        catTab: 'all',
+        search: '',
+        location: 'all',
+        status: 'active_all',
+        sort: 'pinned_updated',
+        extraFilter: null, // { type: 'location'|'maker', value: string, label: string }
+        groupTab: 'location',
+        renamingGroup: null,
+        editorCategory: 'appliance',
+        editorPhoto: '',
+        editingId: null,
+        detailId: null
+      };
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      // Helpers
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function esc(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function safeUrl(url) {
+        const u = String(url || '').trim();
+        return /^https?:\/\//i.test(u) ? u : '';
+      }
+      function copyText(text, label) {
+        const val = String(text || '').trim();
+        if (!val) { showToast('コピーする値がありません'); return; }
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(`${label || 'テキスト'}「${val}」をコピーしました`); }
+          catch (e) { showToast('コピーに失敗しました'); }
+          ta.remove();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val)
+            .then(() => showToast(`${label || 'テキスト'}「${val}」をコピーしました`))
+            .catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function normalizeItem(raw) {
+        const cat = CATEGORIES[raw.category] ? raw.category : 'appliance';
+        const status = STATUS_MAP[raw.status] ? raw.status : 'active';
+        let consumables = [];
+        if (Array.isArray(raw.consumables)) {
+          consumables = raw.consumables.map(s => String(s || '').trim()).filter(Boolean);
+        } else if (typeof raw.consumables === 'string') {
+          consumables = raw.consumables.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        }
+        const logs = Array.isArray(raw.logs)
+          ? raw.logs.filter(l => l && l.text).map(l => ({
+              id: l.id || ('log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
+              date: l.date || todayStr(),
+              text: String(l.text).trim()
+            }))
+          : [];
+        return {
+          id: raw.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          category: cat,
+          name: String(raw.name || '').trim(),
+          maker: String(raw.maker || '').trim(),
+          model: String(raw.model || '').trim(),
+          serial: String(raw.serial || '').trim(),
+          location: String(raw.location || '').trim(),
+          status,
+          mfgYear: raw.mfgYear != null ? String(raw.mfgYear).trim() : '',
+          purchaseDate: String(raw.purchaseDate || '').trim(),
+          warrantyUntil: String(raw.warrantyUntil || '').trim(),
+          store: String(raw.store || '').trim(),
+          price: raw.price != null ? String(raw.price).trim() : '',
+          manualUrl: String(raw.manualUrl || '').trim(),
+          supportUrl: String(raw.supportUrl || '').trim(),
+          consumables,
+          accessories: String(raw.accessories || '').trim(),
+          notes: String(raw.notes || '').trim(),
+          photo: String(raw.photo || ''),
+          pinned: !!raw.pinned,
+          logs,
+          updatedAt: raw.updatedAt || todayStr()
+        };
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed.map(normalizeItem);
+          }
+        } catch (e) {}
+        return KEEP_SEED_ITEMS.map(normalizeItem);
+      }
+
+      function saveItems() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+        catch (e) { showToast('保存容量が上限に近いです（写真を減らすと改善します）'); }
+      }
+
+      // Date & Age helpers
+      function calcElapsed(purchaseDate, mfgYear) {
+        const now = new Date();
+        if (purchaseDate && /^\d{4}-\d{2}-\d{2}$/.test(purchaseDate)) {
+          const d = new Date(purchaseDate + 'T00:00:00');
+          if (!isNaN(d)) {
+            let months = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
+            if (now.getDate() < d.getDate()) months--;
+            if (months < 0) return '購入予定';
+            const y = Math.floor(months / 12);
+            const m = months % 12;
+            if (y === 0) return `${m}ヶ月`;
+            return m === 0 ? `${y}年` : `${y}年${m}ヶ月`;
+          }
+        }
+        if (mfgYear && /^\d{4}$/.test(mfgYear)) {
+          const diff = now.getFullYear() - Number(mfgYear);
+          return diff <= 0 ? `${mfgYear}年製` : `${mfgYear}年製（約${diff}年）`;
+        }
+        return '';
+      }
+
+      function getWarrantyInfo(warrantyUntil) {
+        if (!warrantyUntil || !/^\d{4}-\d{2}-\d{2}$/.test(warrantyUntil)) return null;
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const end = new Date(warrantyUntil + 'T00:00:00');
+        if (isNaN(end)) return null;
+        const days = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+        if (days < 0) return { active: false, soon: false, days, text: `保証終了 (${warrantyUntil})`, badge: 'border-tele-border text-tele-muted bg-tele-bg' };
+        if (days <= 60) return { active: true, soon: true, days, text: `保証あと${days}日`, badge: 'border-rose-500/60 text-rose-300 bg-rose-500/15' };
+        return { active: true, soon: false, days, text: `保証中 (${warrantyUntil})`, badge: 'border-emerald-500/60 text-emerald-300 bg-emerald-500/10' };
+      }
+
+      // Extract model-like token from consumable line for quick copy
+      function extractConsumableCode(line) {
+        const m = String(line).match(/[A-Z0-9][A-Z0-9\-_]{3,}/);
+        return m ? m[0] : String(line).trim();
+      }
+
+      // Navigation
+      function switchView(viewName) {
+        state.view = viewName;
+        document.querySelectorAll('.app-view').forEach(sec => sec.classList.toggle('hidden', sec.id !== `view-${viewName}`));
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const act = b.dataset.view === viewName;
+          b.className = `nav-btn px-4 py-2.5 text-xs font-bold tracking-wider border-b-2 transition inline-flex items-center gap-1.5 ${act ? 'border-amber-500 text-amber-400' : 'border-transparent text-tele-muted hover:text-white'}`;
+        });
+        document.querySelectorAll('.nav-btn-m').forEach(b => {
+          const act = b.dataset.view === viewName;
+          b.className = `nav-btn-m py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold ${act ? 'text-amber-400 bg-amber-500/10' : 'text-tele-muted'}`;
+        });
+        if (viewName === 'care') renderCareView();
+        if (viewName === 'groups') renderGroupsView();
+        lucide.createIcons();
+      }
+
+      // KPIs & Inventory View
+      function updateKPIs() {
+        const activeItems = items.filter(i => i.status === 'active' || i.status === 'stored');
+        const manuals = items.filter(i => safeUrl(i.manualUrl)).length;
+        const warranty = items.filter(i => { const w = getWarrantyInfo(i.warrantyUntil); return w && w.active; }).length;
+        const consumables = items.filter(i => i.consumables.length > 0).length;
+
+        document.getElementById('kpiActive').textContent = activeItems.length;
+        document.getElementById('kpiManuals').textContent = manuals;
+        document.getElementById('kpiWarranty').textContent = warranty;
+        document.getElementById('kpiConsumables').textContent = consumables;
+      }
+
+      function renderCategoryTabs() {
+        const tabs = [
+          { id: 'all', label: 'すべて' },
+          ...CATEGORY_ORDER.map(cid => ({ id: cid, label: CATEGORIES[cid].short })),
+          { id: 'pinned', label: '★ ピン留め' }
+        ];
+        document.getElementById('categoryTabs').innerHTML = tabs.map(t => {
+          const act = state.catTab === t.id;
+          return `<button type="button" data-cat-tab="${t.id}" class="px-2.5 py-1.5 text-xs font-bold border whitespace-nowrap transition ${act ? 'bg-amber-500 text-[#0b0e13] border-amber-500' : 'bg-tele-bg text-tele-muted border-tele-border hover:text-white'}">${t.label}</button>`;
+        }).join('');
+      }
+
+      function updateLocationFilterOptions() {
+        const sel = document.getElementById('locationFilter');
+        const locs = Array.from(new Set(items.map(i => i.location).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ja'));
+        sel.innerHTML = '<option value="all">すべての場所</option>' + locs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+        sel.value = locs.includes(state.location) ? state.location : 'all';
+        state.location = sel.value;
+      }
+
+      function getFilteredItems() {
+        const q = state.search.trim().toLowerCase();
+        return items.filter(it => {
+          if (state.catTab === 'pinned' && !it.pinned) return false;
+          if (CATEGORIES[state.catTab] && it.category !== state.catTab) return false;
+          if (state.location !== 'all' && it.location !== state.location) return false;
+          if (state.status === 'active_all' && (it.status === 'disposed')) return false;
+          if (STATUS_MAP[state.status] && it.status !== state.status) return false;
+          if (state.extraFilter) {
+            if (state.extraFilter.type === 'location' && it.location !== state.extraFilter.value) return false;
+            if (state.extraFilter.type === 'maker' && it.maker !== state.extraFilter.value) return false;
+          }
+          if (q) {
+            const hay = [it.name, it.maker, it.model, it.serial, it.location, it.store, it.accessories, it.notes, ...it.consumables].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => {
+          if (state.sort === 'purchase_desc') return (b.purchaseDate || b.mfgYear || '').localeCompare(a.purchaseDate || a.mfgYear || '');
+          if (state.sort === 'purchase_asc') return (a.purchaseDate || a.mfgYear || '9999').localeCompare(b.purchaseDate || b.mfgYear || '9999');
+          if (state.sort === 'name_asc') return a.name.localeCompare(b.name, 'ja');
+          if (state.sort === 'maker_asc') return (a.maker || 'zzz').localeCompare(b.maker || 'zzz', 'ja');
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return (b.updatedAt || '').localeCompare(a.updatedAt || '') || a.name.localeCompare(b.name, 'ja');
+        });
+      }
+
+      function renderCards() {
+        updateKPIs();
+        const notice = document.getElementById('activeFilterNotice');
+        if (state.extraFilter) {
+          notice.classList.remove('hidden');
+          document.getElementById('activeFilterText').textContent = `絞り込み中: ${state.extraFilter.label}`;
+        } else {
+          notice.classList.add('hidden');
+        }
+
+        const list = getFilteredItems();
+        const grid = document.getElementById('cardsGrid');
+        const empty = document.getElementById('emptyState');
+        if (!list.length) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = list.map(it => {
+          const cat = CATEGORIES[it.category] || CATEGORIES.appliance;
+          const st = STATUS_MAP[it.status] || STATUS_MAP.active;
+          const mUrl = safeUrl(it.manualUrl);
+          const elapsed = calcElapsed(it.purchaseDate, it.mfgYear);
+          const wInfo = getWarrantyInfo(it.warrantyUntil);
+
+          return `<article data-item-id="${esc(it.id)}" class="item-card cursor-pointer bg-tele-surface border border-tele-border hover:border-amber-500/60 transition flex flex-col">
+            <div class="h-1 w-full" style="background:${cat.color}"></div>
+            <div class="p-3.5 space-y-2.5 flex-1 flex flex-col">
+              <!-- Top row -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap gap-1 mb-1">
+                    <span class="px-1.5 py-0.5 text-[10px] font-bold border ${cat.badge}">${cat.short}</span>
+                    ${it.location ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.location)}</span>` : ''}
+                    ${it.status !== 'active' ? `<span class="px-1.5 py-0.5 text-[10px] border ${st.badge}">${st.label}</span>` : ''}
+                    ${wInfo && wInfo.active ? `<span class="px-1.5 py-0.5 text-[10px] font-mono border ${wInfo.badge}">${esc(wInfo.text)}</span>` : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-tele-text truncate">${esc(it.name)}</h3>
+                  <p class="text-[11px] text-tele-muted truncate">${esc(it.maker || 'メーカー未登録')}</p>
+                </div>
+                <button type="button" data-toggle-pin="${esc(it.id)}" class="p-1 text-tele-muted hover:text-amber-400 shrink-0" title="ピン留め切替">
+                  <i data-lucide="pin" class="w-4 h-4 ${it.pinned ? 'text-amber-400 fill-amber-400' : ''}"></i>
+                </button>
+              </div>
+
+              <!-- Model Number Strip with 1-tap copy -->
+              <div class="bg-tele-bg border border-tele-border px-2.5 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[9px] font-mono text-tele-muted uppercase">MODEL / 型番</div>
+                  <div class="text-xs sm:text-sm font-mono font-bold text-amber-400 truncate">${esc(it.model || '未登録')}</div>
+                </div>
+                ${it.model ? `<button type="button" data-copy-model="${esc(it.model)}" class="px-2 py-1 border border-tele-border bg-tele-surface hover:bg-tele-panel text-[11px] font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i>コピー
+                </button>` : ''}
+              </div>
+
+              ${it.photo ? `<img src="${it.photo}" alt="${esc(it.name)}" class="w-full h-28 object-cover border border-tele-border" />` : ''}
+
+              <!-- Consumables preview -->
+              ${it.consumables.length ? `<div class="bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px] text-amber-200 flex items-center gap-1.5">
+                <i data-lucide="package" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                <span class="truncate">${esc(it.consumables[0])}${it.consumables.length > 1 ? ` 他${it.consumables.length - 1}件` : ''}</span>
+              </div>` : ''}
+
+              <!-- Notes snippet -->
+              ${it.notes ? `<p class="text-xs text-tele-muted line-clamp-2 leading-relaxed">${esc(it.notes)}</p>` : ''}
+
+              <!-- Footer: Date/Age + Manual Button -->
+              <div class="mt-auto pt-2.5 border-t border-tele-border flex items-center justify-between gap-2">
+                <div class="text-[11px] font-mono text-tele-muted truncate">
+                  ${it.purchaseDate ? `購入 ${esc(it.purchaseDate)}${elapsed ? ` (${elapsed})` : ''}` : (elapsed || (it.serial ? `S/N: ${esc(it.serial)}` : '詳細を開く'))}
+                </div>
+                ${mUrl ? `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-tele-cyan/15 hover:bg-tele-cyan/25 border border-tele-cyan/60 text-tele-cyan text-xs font-bold shrink-0 transition">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5"></i>取説を開く
+                </a>` : `<span class="text-[10px] font-mono text-tele-border">取説未登録</span>`}
+              </div>
+            </div>
+          </article>`;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      // ==================== CARE VIEW (CONSUMABLES / WARRANTY / LOGS) ====================
+      function renderCareView() {
+        // Consumables
+        const consItems = items.filter(i => i.consumables.length > 0 && i.status !== 'disposed');
+        document.getElementById('careConsumablesCount').textContent = `${consItems.length}アイテム`;
+        const consEl = document.getElementById('careConsumablesList');
+        if (!consItems.length) {
+          consEl.innerHTML = '<p class="text-xs text-tele-muted">消耗品が登録されたアイテムはまだありません。</p>';
+        } else {
+          consEl.innerHTML = consItems.map(it => `
+            <div class="bg-tele-bg border border-tele-border p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" data-open-detail="${esc(it.id)}" class="text-xs font-bold text-tele-text hover:text-amber-400 text-left truncate">
+                  ${esc(it.name)} <span class="font-mono text-tele-muted font-normal">${esc(it.maker)} ${esc(it.model)}</span>
+                </button>
+                ${it.location ? `<span class="text-[10px] text-tele-muted shrink-0">${esc(it.location)}</span>` : ''}
+              </div>
+              <div class="space-y-1">
+                ${it.consumables.map(c => {
+                  const code = extractConsumableCode(c);
+                  return `<div class="flex items-center justify-between gap-2 bg-tele-surface border border-tele-border px-2.5 py-1.5 text-xs">
+                    <span class="text-amber-200 break-all">${esc(c)}</span>
+                    <button type="button" data-copy-cons="${esc(code)}" class="px-2 py-0.5 border border-amber-500/50 text-amber-300 hover:bg-amber-500/20 text-[10px] font-mono font-bold shrink-0">コピー</button>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Warranty Tracker
+        const wItems = items
+          .map(it => ({ it, w: getWarrantyInfo(it.warrantyUntil) }))
+          .filter(x => x.w && x.it.status !== 'disposed')
+          .sort((a, b) => a.w.days - b.w.days);
+        const wEl = document.getElementById('careWarrantyList');
+        wEl.innerHTML = wItems.length ? wItems.map(({ it, w }) => `
+          <div data-open-detail="${esc(it.id)}" class="cursor-pointer bg-tele-bg border border-tele-border hover:border-amber-500/50 p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-tele-text truncate">${esc(it.name)}</div>
+              <div class="text-[11px] font-mono text-tele-muted truncate">${esc(it.maker)} ${esc(it.model)}</div>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-mono border shrink-0 ${w.badge}">${esc(w.text)}</span>
+          </div>
+        `).join('') : '<p class="text-xs text-tele-muted">保証期限が登録されたアイテムはまだありません。編集画面から設定できます。</p>';
+
+        // Recent Maintenance Logs
+        const allLogs = [];
+        items.forEach(it => {
+          (it.logs || []).forEach(l => allLogs.push({ itemId: it.id, itemName: it.name, model: it.model, date: l.date, text: l.text }));
+        });
+        allLogs.sort((a, b) => b.date.localeCompare(a.date));
+        const lEl = document.getElementById('careLogsList');
+        lEl.innerHTML = allLogs.length ? allLogs.slice(0, 15).map(l => `
+          <div data-open-detail="${esc(l.itemId)}" class="cursor-pointer bg-tele-bg border border-tele-border hover:border-tele-cyan/50 p-2.5 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-mono">
+              <span class="text-tele-cyan">${esc(l.date)}</span>
+              <span class="text-tele-muted truncate ml-2">${esc(l.itemName)} ${l.model ? `(${esc(l.model)})` : ''}</span>
+            </div>
+            <div class="text-xs text-tele-text">${esc(l.text)}</div>
+          </div>
+        `).join('') : '<p class="text-xs text-tele-muted">メンテナンス履歴はまだありません。各アイテムの詳細画面から追記できます。</p>';
+      }
+
+      // ==================== GROUPS VIEW (LOCATION / MAKER) ====================
+      function renderGroupsView() {
+        document.querySelectorAll('.group-tab-btn').forEach(b => {
+          const act = b.dataset.groupTab === state.groupTab;
+          b.className = `group-tab-btn px-3 py-1.5 text-xs font-bold border transition ${act ? 'bg-amber-500 text-[#0b0e13] border-amber-500' : 'bg-tele-bg text-tele-muted border-tele-border'}`;
+        });
+        const map = {};
+        items.forEach(it => {
+          const key = state.groupTab === 'location' ? it.location : it.maker;
+          if (!key) return;
+          if (!map[key]) map[key] = { name: key, count: 0, samples: [] };
+          map[key].count++;
+          if (map[key].samples.length < 3) map[key].samples.push(it.name);
+        });
+        const list = Object.values(map).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ja'));
+        const el = document.getElementById('groupList');
+        const empty = document.getElementById('groupEmpty');
+        if (!list.length) { el.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+
+        el.innerHTML = list.map(g => `
+          <div class="bg-tele-surface border border-tele-border p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" data-filter-group="${esc(g.name)}" class="text-sm font-bold text-tele-text hover:text-amber-400 truncate text-left">${esc(g.name)}</button>
+                <span class="font-mono text-xs text-amber-400 font-bold shrink-0">${g.count}件</span>
+              </div>
+              <div class="text-[11px] text-tele-muted truncate mt-0.5">${esc(g.samples.join(' / '))}</div>
+            </div>
+            <button type="button" data-rename-group="${esc(g.name)}" class="p-1.5 border border-tele-border text-tele-muted hover:text-white shrink-0" title="名前変更・名寄せ">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      }
+
+      // ==================== EDITOR MODAL ====================
+      function renderEditorCategoryGrid() {
+        document.getElementById('editorCategoryGrid').innerHTML = CATEGORY_ORDER.map(cid => {
+          const act = cid === state.editorCategory;
+          return `<button type="button" data-editor-cat="${cid}" class="py-1.5 px-1 text-[11px] font-bold border transition ${act ? 'bg-amber-500 text-[#0b0e13] border-amber-500' : 'bg-tele-bg text-tele-muted border-tele-border hover:text-white'}">${CATEGORIES[cid].short}</button>`;
+        }).join('');
+      }
+
+      function openEditor(itemId = null) {
+        state.editingId = itemId;
+        const it = itemId ? items.find(x => x.id === itemId) : null;
+        document.getElementById('editorTitle').textContent = itemId ? 'アイテムを編集' : '新規アイテム登録';
+        state.editorCategory = (it && it.category) || (CATEGORIES[state.catTab] ? state.catTab : 'appliance');
+        state.editorPhoto = (it && it.photo) || '';
+
+        document.getElementById('fieldId').value = itemId || '';
+        document.getElementById('fieldName').value = (it && it.name) || '';
+        document.getElementById('fieldMaker').value = (it && it.maker) || '';
+        document.getElementById('fieldModel').value = (it && it.model) || '';
+        document.getElementById('fieldSerial').value = (it && it.serial) || '';
+        document.getElementById('fieldLocation').value = (it && it.location) || '';
+        document.getElementById('fieldStatus').value = (it && it.status) || 'active';
+        document.getElementById('fieldMfgYear').value = (it && it.mfgYear) || '';
+        document.getElementById('fieldPurchaseDate').value = (it && it.purchaseDate) || '';
+        document.getElementById('fieldWarrantyUntil').value = (it && it.warrantyUntil) || '';
+        document.getElementById('fieldStore').value = (it && it.store) || '';
+        document.getElementById('fieldPrice').value = (it && it.price) || '';
+        document.getElementById('fieldManualUrl').value = (it && it.manualUrl) || '';
+        document.getElementById('fieldSupportUrl').value = (it && it.supportUrl) || '';
+        document.getElementById('fieldConsumables').value = (it && it.consumables) ? it.consumables.join('\n') : '';
+        document.getElementById('fieldAccessories').value = (it && it.accessories) || '';
+        document.getElementById('fieldNotes').value = (it && it.notes) || '';
+        document.getElementById('fieldPinned').checked = !!(it && it.pinned);
+
+        const pi = document.getElementById('pinIcon');
+        pi.classList.toggle('text-amber-400', !!(it && it.pinned));
+        pi.classList.toggle('fill-amber-400', !!(it && it.pinned));
+
+        const pw = document.getElementById('photoPreviewWrap');
+        const img = document.getElementById('photoPreview');
+        if (state.editorPhoto) {
+          img.src = state.editorPhoto;
+          pw.classList.remove('hidden');
+          document.getElementById('btnRemovePhoto').classList.remove('hidden');
+        } else {
+          pw.classList.add('hidden');
+          document.getElementById('btnRemovePhoto').classList.add('hidden');
+        }
+
+        renderEditorCategoryGrid();
+        document.getElementById('editorModal').classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function saveFromEditor() {
+        const name = document.getElementById('fieldName').value.trim();
+        if (!name) { showToast('製品名を入力してください'); return; }
+        const existing = state.editingId ? items.find(x => x.id === state.editingId) : null;
+        const rec = normalizeItem({
+          id: state.editingId || undefined,
+          category: state.editorCategory,
+          name,
+          maker: document.getElementById('fieldMaker').value.trim(),
+          model: document.getElementById('fieldModel').value.trim(),
+          serial: document.getElementById('fieldSerial').value.trim(),
+          location: document.getElementById('fieldLocation').value.trim(),
+          status: document.getElementById('fieldStatus').value,
+          mfgYear: document.getElementById('fieldMfgYear').value.trim(),
+          purchaseDate: document.getElementById('fieldPurchaseDate').value,
+          warrantyUntil: document.getElementById('fieldWarrantyUntil').value,
+          store: document.getElementById('fieldStore').value.trim(),
+          price: document.getElementById('fieldPrice').value.trim(),
+          manualUrl: document.getElementById('fieldManualUrl').value.trim(),
+          supportUrl: document.getElementById('fieldSupportUrl').value.trim(),
+          consumables: document.getElementById('fieldConsumables').value,
+          accessories: document.getElementById('fieldAccessories').value.trim(),
+          notes: document.getElementById('fieldNotes').value.trim(),
+          photo: state.editorPhoto,
+          pinned: document.getElementById('fieldPinned').checked,
+          logs: existing ? existing.logs : [],
+          updatedAt: todayStr()
+        });
+
+        if (state.editingId) {
+          const idx = items.findIndex(x => x.id === state.editingId);
+          if (idx >= 0) items[idx] = rec;
+          showToast('アイテムを更新しました');
+        } else {
+          items.unshift(rec);
+          showToast('新しいアイテムを登録しました');
+        }
+        saveItems();
+        updateLocationFilterOptions();
+        renderCards();
+        document.getElementById('editorModal').classList.add('hidden');
+      }
+
+      // ==================== DETAIL MODAL ====================
+      function openDetail(id) {
+        const it = items.find(x => x.id === id);
+        if (!it) return;
+        state.detailId = id;
+        const cat = CATEGORIES[it.category] || CATEGORIES.appliance;
+        const st = STATUS_MAP[it.status] || STATUS_MAP.active;
+        const wInfo = getWarrantyInfo(it.warrantyUntil);
+
+        document.getElementById('detailBadges').innerHTML =
+          `<span class="px-1.5 py-0.5 text-[10px] font-bold border ${cat.badge}">${cat.label}</span>` +
+          `<span class="px-1.5 py-0.5 text-[10px] border ${st.badge}">${st.label}</span>` +
+          (it.location ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.location)}</span>` : '');
+
+        document.getElementById('detailName').textContent = it.name;
+        document.getElementById('detailMaker').textContent = it.maker || 'メーカー未登録';
+
+        const pw = document.getElementById('detailPhotoWrap');
+        if (it.photo) { document.getElementById('detailPhoto').src = it.photo; pw.classList.remove('hidden'); }
+        else pw.classList.add('hidden');
+
+        // Links
+        const mUrl = safeUrl(it.manualUrl);
+        const sUrl = safeUrl(it.supportUrl);
+        let linksHtml = '';
+        if (mUrl) {
+          linksHtml += `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-tele-cyan text-[#0b0e13] hover:bg-sky-300 text-xs font-bold transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>公式取扱説明書を開く
+          </a>`;
+        } else {
+          linksHtml += `<div class="flex-1 px-3 py-2 bg-tele-bg border border-dashed border-tele-border text-xs text-tele-muted text-center">取扱説明書URL 未登録（編集から追加できます）</div>`;
+        }
+        if (sUrl) {
+          linksHtml += `<a href="${esc(sUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-tele-panel hover:bg-tele-border border border-tele-border text-tele-text text-xs font-bold transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-tele-cyan"></i>サポート・商品ページ
+          </a>`;
+        }
+        document.getElementById('detailLinksBar').innerHTML = linksHtml;
+
+        document.getElementById('detailModelText').textContent = it.model || '—';
+        document.getElementById('detailSerialText').textContent = it.serial || '—';
+        document.getElementById('btnDetailCopyModel').classList.toggle('hidden', !it.model);
+        document.getElementById('btnDetailCopySerial').classList.toggle('hidden', !it.serial);
+
+        // Meta grid
+        const elapsed = calcElapsed(it.purchaseDate, it.mfgYear);
+        const metas = [];
+        if (it.purchaseDate) metas.push({ k: 'PURCHASED / 購入日', v: `${it.purchaseDate}${elapsed ? ` (${elapsed})` : ''}` });
+        else if (it.mfgYear) metas.push({ k: 'MFG YEAR / 製造年', v: elapsed || `${it.mfgYear}年製` });
+        if (it.warrantyUntil) metas.push({ k: 'WARRANTY / 保証期限', v: wInfo ? wInfo.text : it.warrantyUntil });
+        if (it.store) metas.push({ k: 'STORE / 購入店', v: it.store });
+        if (it.price) metas.push({ k: 'PRICE / 購入価格', v: `¥${Number(it.price).toLocaleString()}` });
+        if (it.accessories) metas.push({ k: 'ACCESSORIES / 付属品・箱', v: it.accessories });
+        metas.push({ k: 'UPDATED', v: it.updatedAt || '—' });
+
+        document.getElementById('detailMetaGrid').innerHTML = metas.map(m =>
+          `<div class="bg-tele-bg border border-tele-border p-2"><div class="text-[10px] font-mono text-tele-muted">${m.k}</div><div class="text-xs font-semibold text-tele-text mt-0.5 break-words">${esc(m.v)}</div></div>`
+        ).join('');
+
+        // Consumables
+        const cw = document.getElementById('detailConsumablesWrap');
+        if (it.consumables.length) {
+          cw.classList.remove('hidden');
+          document.getElementById('detailConsumablesList').innerHTML = it.consumables.map(c => {
+            const code = extractConsumableCode(c);
+            return `<div class="flex items-center justify-between gap-2 bg-tele-surface border border-tele-border px-2.5 py-1.5 text-xs">
+              <span class="text-amber-200 break-all">${esc(c)}</span>
+              <button type="button" data-copy-cons="${esc(code)}" class="px-2 py-0.5 border border-amber-500/50 text-amber-300 hover:bg-amber-500/20 text-[10px] font-mono font-bold shrink-0">コピー</button>
+            </div>`;
+          }).join('');
+        } else {
+          cw.classList.add('hidden');
+        }
+
+        // Notes
+        document.getElementById('detailNotesWrap').classList.toggle('hidden', !it.notes);
+        document.getElementById('detailNotes').textContent = it.notes || '';
+
+        // Maintenance logs
+        document.getElementById('logDateInput').value = todayStr();
+        document.getElementById('logTextInput').value = '';
+        renderDetailLogs(it);
+
+        // Pin button
+        const pb = document.getElementById('btnDetailPin');
+        pb.className = `inline-flex items-center gap-1 px-3 py-2 border text-xs font-bold ${it.pinned ? 'border-amber-500 bg-amber-500/20 text-amber-300' : 'border-tele-border bg-tele-surface text-tele-muted'}`;
+        pb.textContent = it.pinned ? '★ ピン留め中' : '☆ ピン留め';
+
+        document.getElementById('detailModal').classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function renderDetailLogs(it) {
+        const logs = [...(it.logs || [])].sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('detailLogsCount').textContent = `${logs.length}件`;
+        document.getElementById('detailLogsList').innerHTML = logs.length ? logs.map(l => `
+          <div class="flex items-start justify-between gap-2 bg-tele-surface border border-tele-border px-2.5 py-1.5 text-xs">
+            <div class="min-w-0">
+              <span class="font-mono text-[10px] text-tele-cyan mr-2">${esc(l.date)}</span>
+              <span class="text-tele-text break-words">${esc(l.text)}</span>
+            </div>
+            <button type="button" data-del-log="${esc(l.id)}" class="text-tele-muted hover:text-rose-400 shrink-0 text-xs px-1">&times;</button>
+          </div>
+        `).join('') : '<p class="text-[11px] text-tele-muted">履歴はまだありません</p>';
+      }
+
+      // JSON Import (Safe Append-Merge)
+      function importJsonText(text) {
+        try {
+          const clean = text.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+          const parsed = JSON.parse(clean);
+          const list = Array.isArray(parsed) ? parsed : (parsed.items && Array.isArray(parsed.items) ? parsed.items : [parsed]);
+          const existingIds = new Set(items.map(x => x.id));
+          let added = 0;
+          list.forEach(raw => {
+            if (!raw || !raw.name) return;
+            const norm = normalizeItem(raw);
+            if (existingIds.has(norm.id)) norm.id = 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            items.unshift(norm);
+            existingIds.add(norm.id);
+            added++;
+          });
+          if (!added) { showToast('取込可能なアイテムが見つかりませんでした'); return; }
+          saveItems();
+          updateLocationFilterOptions();
+          renderCards();
+          showToast(`${added}件を追加マージしました！`);
+          document.getElementById('jsonPasteArea').value = '';
+          switchView('inventory');
+        } catch (err) {
+          showToast('JSONの形式を確認してください');
+        }
+      }
+
+      function compressImage(file, maxDim, cb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            cb(c.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      // Bindings
+      function bindEvents() {
+        document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+        document.getElementById('categoryTabs').addEventListener('click', e => {
+          const b = e.target.closest('[data-cat-tab]'); if (!b) return;
+          state.catTab = b.dataset.catTab;
+          renderCategoryTabs(); renderCards();
+        });
+        document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderCards(); });
+        document.getElementById('locationFilter').addEventListener('change', e => { state.location = e.target.value; renderCards(); });
+        document.getElementById('statusFilter').addEventListener('change', e => { state.status = e.target.value; renderCards(); });
+        document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderCards(); });
+        document.getElementById('btnClearExtraFilter').addEventListener('click', () => { state.extraFilter = null; renderCards(); });
+
+        document.getElementById('cardsGrid').addEventListener('click', e => {
+          if (e.target.closest('[data-stop-card]')) return;
+          const cb = e.target.closest('[data-copy-model]');
+          if (cb) {
+            e.stopPropagation();
+            copyText(cb.dataset.copyModel, '型番');
+            return;
+          }
+          const pb = e.target.closest('[data-toggle-pin]');
+          if (pb) {
+            e.stopPropagation();
+            const it = items.find(x => x.id === pb.dataset.togglePin);
+            if (it) { it.pinned = !it.pinned; saveItems(); renderCards(); }
+            return;
+          }
+          const card = e.target.closest('.item-card');
+          if (card) openDetail(card.dataset.itemId);
+        });
+
+        // Care view clicks
+        document.getElementById('view-care').addEventListener('click', e => {
+          const cb = e.target.closest('[data-copy-cons]');
+          if (cb) { copyText(cb.dataset.copyCons, '消耗品型番'); return; }
+          const ob = e.target.closest('[data-open-detail]');
+          if (ob) openDetail(ob.dataset.openDetail);
+        });
+
+        // Groups view
+        document.querySelectorAll('.group-tab-btn').forEach(b => b.addEventListener('click', () => {
+          state.groupTab = b.dataset.groupTab; renderGroupsView();
+        }));
+        document.getElementById('groupList').addEventListener('click', e => {
+          const fb = e.target.closest('[data-filter-group]');
+          if (fb) {
+            const name = fb.dataset.filterGroup;
+            state.extraFilter = { type: state.groupTab, value: name, label: `${state.groupTab === 'location' ? '場所' : 'メーカー'}: ${name}` };
+            switchView('inventory'); renderCards(); return;
+          }
+          const rb = e.target.closest('[data-rename-group]');
+          if (rb) {
+            state.renamingGroup = rb.dataset.renameGroup;
+            document.getElementById('groupRenameInput').value = state.renamingGroup;
+            document.getElementById('groupModalTitle').textContent = `${state.groupTab === 'location' ? '設置場所' : 'メーカー'}の名前変更・名寄せ`;
+            document.getElementById('groupModal').classList.remove('hidden');
+          }
+        });
+        document.getElementById('btnCancelGroup').addEventListener('click', () => document.getElementById('groupModal').classList.add('hidden'));
+        document.getElementById('btnSaveGroupRename').addEventListener('click', () => {
+          const oldName = state.renamingGroup;
+          const newName = document.getElementById('groupRenameInput').value.trim();
+          if (!oldName || !newName || oldName === newName) { document.getElementById('groupModal').classList.add('hidden'); return; }
+          items.forEach(it => {
+            if (state.groupTab === 'location' && it.location === oldName) it.location = newName;
+            if (state.groupTab === 'maker' && it.maker === oldName) it.maker = newName;
+          });
+          saveItems(); updateLocationFilterOptions();
+          document.getElementById('groupModal').classList.add('hidden');
+          renderGroupsView(); showToast(`「${oldName}」を「${newName}」に統合しました`);
+        });
+
+        // Import & Backup
+        document.getElementById('geminiPromptText').textContent = GEMINI_PROMPT;
+        document.getElementById('btnCopyPrompt').addEventListener('click', () => copyText(GEMINI_PROMPT, 'Geminiプロンプト'));
+        document.getElementById('btnImportPaste').addEventListener('click', () => {
+          const t = document.getElementById('jsonPasteArea').value.trim();
+          if (!t) { showToast('JSONを貼り付けてください'); return; }
+          importJsonText(t);
+        });
+        document.getElementById('btnPasteClipboard').addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(t => { document.getElementById('jsonPasteArea').value = t; showToast('貼り付けました'); })
+              .catch(() => showToast('手動でペーストしてください'));
+          } else showToast('手動でペーストしてください');
+        });
+        document.getElementById('importJsonFile').addEventListener('change', e => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader(); r.onload = () => importJsonText(r.result); r.readAsText(f); e.target.value = '';
+        });
+        document.getElementById('btnExportBackup').addEventListener('click', () => {
+          const payload = { version: 'mono_vault_backup_v1', exportedAt: todayStr(), items };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `mono-vault-backup-${todayStr()}.json`;
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast('バックアップを書き出しました');
+        });
+        document.getElementById('btnRestoreKeepSeed').addEventListener('click', () => {
+          const existingModels = new Set(items.map(i => (i.model || '').toLowerCase()).filter(Boolean));
+          let added = 0;
+          KEEP_SEED_ITEMS.forEach(s => {
+            if (!existingModels.has(s.model.toLowerCase())) {
+              items.push(normalizeItem(s));
+              added++;
+            }
+          });
+          if (!added) { showToast('所有家電リスト(6件)はすべて登録済みです'); return; }
+          saveItems(); updateLocationFilterOptions(); renderCards();
+          showToast(`${added}件の家電データを補完しました`);
+        });
+
+        // Editor
+        document.getElementById('btnOpenAdd').addEventListener('click', () => openEditor(null));
+        document.getElementById('btnCloseEditor').addEventListener('click', () => document.getElementById('editorModal').classList.add('hidden'));
+        document.getElementById('btnCancelEditor').addEventListener('click', () => document.getElementById('editorModal').classList.add('hidden'));
+        document.getElementById('btnSaveItem').addEventListener('click', saveFromEditor);
+        document.getElementById('editorCategoryGrid').addEventListener('click', e => {
+          const b = e.target.closest('[data-editor-cat]'); if (!b) return;
+          state.editorCategory = b.dataset.editorCat; renderEditorCategoryGrid();
+        });
+        document.getElementById('fieldPinned').addEventListener('change', e => {
+          const pi = document.getElementById('pinIcon');
+          pi.classList.toggle('text-amber-400', e.target.checked);
+          pi.classList.toggle('fill-amber-400', e.target.checked);
+        });
+        document.getElementById('fieldPhoto').addEventListener('change', e => {
+          if (e.target.files[0]) compressImage(e.target.files[0], 720, url => {
+            state.editorPhoto = url;
+            document.getElementById('photoPreview').src = url;
+            document.getElementById('photoPreviewWrap').classList.remove('hidden');
+            document.getElementById('btnRemovePhoto').classList.remove('hidden');
+          });
+        });
+        document.getElementById('btnRemovePhoto').addEventListener('click', () => {
+          state.editorPhoto = ''; document.getElementById('fieldPhoto').value = '';
+          document.getElementById('photoPreviewWrap').classList.add('hidden');
+          document.getElementById('btnRemovePhoto').classList.add('hidden');
+        });
+
+        // Detail
+        document.getElementById('btnCloseDetail').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
+        document.getElementById('btnDetailCopyModel').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId);
+          if (it) copyText(it.model, '型番');
+        });
+        document.getElementById('btnDetailCopySerial').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId);
+          if (it) copyText(it.serial, '製造番号');
+        });
+        document.getElementById('detailConsumablesList').addEventListener('click', e => {
+          const cb = e.target.closest('[data-copy-cons]');
+          if (cb) copyText(cb.dataset.copyCons, '消耗品型番');
+        });
+        document.getElementById('btnAddLog').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId); if (!it) return;
+          const txt = document.getElementById('logTextInput').value.trim();
+          const dt = document.getElementById('logDateInput').value || todayStr();
+          if (!txt) { showToast('履歴メモを入力してください'); return; }
+          it.logs = it.logs || [];
+          it.logs.unshift({ id: 'log-' + Date.now(), date: dt, text: txt });
+          it.updatedAt = todayStr();
+          saveItems();
+          document.getElementById('logTextInput').value = '';
+          renderDetailLogs(it);
+          showToast('メンテ履歴を追記しました');
+        });
+        document.getElementById('detailLogsList').addEventListener('click', e => {
+          const db = e.target.closest('[data-del-log]'); if (!db) return;
+          const it = items.find(x => x.id === state.detailId); if (!it) return;
+          it.logs = (it.logs || []).filter(l => l.id !== db.dataset.delLog);
+          saveItems(); renderDetailLogs(it);
+        });
+        document.getElementById('btnDetailPin').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId); if (!it) return;
+          it.pinned = !it.pinned; saveItems(); openDetail(it.id); renderCards();
+        });
+        document.getElementById('btnDetailEdit').addEventListener('click', () => {
+          const id = state.detailId;
+          document.getElementById('detailModal').classList.add('hidden');
+          openEditor(id);
+        });
+        document.getElementById('btnDetailDelete').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId); if (!it) return;
+          openConfirm('アイテムを削除', `「${it.name}」を削除しますか？`, () => {
+            items = items.filter(x => x.id !== it.id); saveItems();
+            document.getElementById('detailModal').classList.add('hidden');
+            updateLocationFilterOptions(); renderCards(); showToast('削除しました');
+          });
+        });
+
+        // Confirm modal
+        document.getElementById('btnConfirmCancel').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
+        document.getElementById('btnConfirmOk').addEventListener('click', () => {
+          const fn = confirmCallback; confirmCallback = null;
+          document.getElementById('confirmModal').classList.add('hidden');
+          if (fn) fn();
+        });
+      }
+
+      // Init
+      items = loadItems();
+      bindEvents();
+      renderCategoryTabs();
+      updateLocationFilterOptions();
+      renderCards();
+      switchView('inventory');
+
+      // iPhone Shortcut / URL action support (?action=import-json)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('action') === 'import-json') {
+          switchView('import');
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(txt => {
+              if (txt && (txt.trim().startsWith('{') || txt.trim().startsWith('['))) {
+                document.getElementById('jsonPasteArea').value = txt;
+                showToast('クリップボードのJSONを読み込みました。「取込」を押してください');
+              }
+            }).catch(() => {});
+          }
+        }
+      } catch (e) {}
+
+      // Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
