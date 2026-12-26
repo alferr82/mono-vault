@@ -69,9 +69,9 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold tracking-wider uppercase truncate">MonoVault</h1>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 border border-tele-border bg-tele-surface text-tele-cyan">v1.1</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 border border-tele-border bg-tele-surface text-tele-cyan">v1.2</span>
           </div>
-          <p class="text-[10px] font-mono text-tele-muted uppercase tracking-widest hidden sm:block">Personal Gear &amp; Manual Telemetry</p>
+          <p class="text-[10px] font-mono text-tele-muted uppercase tracking-widest hidden sm:block">Personal Gear, Manuals &amp; Subscriptions</p>
         </div>
       </div>
 
@@ -90,7 +90,7 @@
           <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>一覧
         </button>
         <button type="button" data-view="care" class="nav-btn px-4 py-2.5 text-xs font-bold tracking-wider border-b-2 transition inline-flex items-center gap-1.5">
-          <i data-lucide="wrench" class="w-3.5 h-3.5"></i>消耗品・期限
+          <i data-lucide="wrench" class="w-3.5 h-3.5"></i>サブスク・消耗品・期限
         </button>
         <button type="button" data-view="groups" class="nav-btn px-4 py-2.5 text-xs font-bold tracking-wider border-b-2 transition inline-flex items-center gap-1.5">
           <i data-lucide="folder-tree" class="w-3.5 h-3.5"></i>場所・メーカー
@@ -108,17 +108,24 @@
     <!-- ==================== VIEW 1: INVENTORY ==================== -->
     <section id="view-inventory" class="app-view space-y-4">
       <!-- KPI Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
         <div class="bg-tele-surface border border-tele-border p-3">
           <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">ACTIVE ITEMS</div>
           <div class="text-2xl font-mono font-bold tabular-nums text-tele-text mt-1" id="kpiActive">0</div>
+        </div>
+        <div class="bg-tele-surface border border-rose-500/40 p-3 col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-mono text-rose-300 uppercase tracking-wider">SUBS / 月額換算</span>
+            <span class="text-[10px] font-mono text-tele-muted" id="kpiSubsCount">0件</span>
+          </div>
+          <div class="text-2xl font-mono font-bold tabular-nums text-rose-400 mt-1" id="kpiSubsMonthly">¥0</div>
         </div>
         <div class="bg-tele-surface border border-tele-border p-3">
           <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">LOCAL PDFS</div>
           <div class="text-2xl font-mono font-bold tabular-nums text-emerald-400 mt-1" id="kpiLocalPdfs">0</div>
         </div>
         <div class="bg-tele-surface border border-tele-border p-3">
-          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">WEB MANUALS</div>
+          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">WEB LINKS</div>
           <div class="text-2xl font-mono font-bold tabular-nums text-tele-cyan mt-1" id="kpiManuals">0</div>
         </div>
         <div class="bg-tele-surface border border-tele-border p-3">
@@ -176,8 +183,23 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: CONSUMABLES & LIFECYCLE ==================== -->
+    <!-- ==================== VIEW 2: SUBS, CONSUMABLES & LIFECYCLE ==================== -->
     <section id="view-care" class="app-view hidden space-y-4">
+      <!-- Subscription Tracker -->
+      <div class="bg-tele-surface border border-rose-500/40 p-4 space-y-3">
+        <div class="border-b border-tele-border pb-2 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-tele-text">SUBSCRIPTION TRACKER（サブスク固定費・次回更新）</h2>
+            <p class="text-[11px] text-tele-muted">契約中・解約検討中の月額／年額換算と次回更新日のカウントダウン</p>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-xs">
+            <span class="text-rose-400 font-bold" id="careSubsMonthly">月額換算 ¥0</span>
+            <span class="text-tele-muted" id="careSubsYearly">年額 ¥0</span>
+          </div>
+        </div>
+        <div id="careSubsList" class="space-y-2"></div>
+      </div>
+
       <!-- Consumables Quick Copy List -->
       <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
         <div class="border-b border-tele-border pb-2 flex items-center justify-between gap-2">
@@ -317,30 +339,62 @@
         <!-- Category Switcher -->
         <div>
           <div class="text-[11px] font-mono text-tele-muted mb-1.5 uppercase">CATEGORY</div>
-          <div id="editorCategoryGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-1"></div>
+          <div id="editorCategoryGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-1"></div>
+        </div>
+
+        <!-- Subscription-Only Panel -->
+        <div id="subFieldsPanel" class="hidden bg-tele-bg border border-rose-500/40 p-3 space-y-2.5">
+          <div class="text-[11px] font-mono text-rose-400 uppercase">SUBSCRIPTION / 契約・課金情報</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="fieldBillingCycle" class="block text-[11px] font-mono text-tele-muted mb-1">課金周期</label>
+              <select id="fieldBillingCycle" class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text">
+                <option value="monthly">月額</option>
+                <option value="yearly">年額</option>
+                <option value="quarterly">3ヶ月ごと</option>
+                <option value="weekly">週額</option>
+                <option value="other">その他</option>
+              </select>
+            </div>
+            <div>
+              <label for="fieldNextRenewal" class="block text-[11px] font-mono text-tele-muted mb-1">次回更新日</label>
+              <input id="fieldNextRenewal" type="date" class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text" />
+            </div>
+            <div>
+              <label for="fieldPaymentMethod" class="block text-[11px] font-mono text-tele-muted mb-1">決済手段</label>
+              <input id="fieldPaymentMethod" type="text" list="paymentSuggestions" placeholder="例：クレカ / Apple Pay" class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text" />
+              <datalist id="paymentSuggestions">
+                <option value="クレジットカード"></option>
+                <option value="Apple Pay / App Store"></option>
+                <option value="Google Play"></option>
+                <option value="Amazon Pay"></option>
+                <option value="口座振替"></option>
+              </datalist>
+            </div>
+          </div>
         </div>
 
         <!-- Basic Fields -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
-            <label for="fieldName" class="block text-[11px] font-mono text-tele-muted mb-1">製品名 *</label>
+            <label for="fieldName" id="labelFieldName" class="block text-[11px] font-mono text-tele-muted mb-1">製品名 *</label>
             <input id="fieldName" type="text" required placeholder="例：加湿空気清浄機 / 電気ケトル / Mac mini" class="w-full px-3 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500" />
           </div>
 
           <div>
-            <label for="fieldMaker" class="block text-[11px] font-mono text-tele-muted mb-1">メーカー・ブランド</label>
+            <label for="fieldMaker" id="labelFieldMaker" class="block text-[11px] font-mono text-tele-muted mb-1">メーカー・ブランド</label>
             <input id="fieldMaker" type="text" placeholder="例：DAIKIN / 象印(ZOJIRUSHI) / SHARP" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500" />
           </div>
           <div>
-            <label for="fieldModel" class="block text-[11px] font-mono text-tele-muted mb-1">型番（機種番号）</label>
+            <label for="fieldModel" id="labelFieldModel" class="block text-[11px] font-mono text-tele-muted mb-1">型番（機種番号）</label>
             <input id="fieldModel" type="text" placeholder="例：MCK705AY-T / CK-DC10AM" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono focus:outline-none focus:border-amber-500" />
           </div>
 
-          <div>
+          <div class="physical-only">
             <label for="fieldSerial" class="block text-[11px] font-mono text-tele-muted mb-1">製造番号（S/N）</label>
             <input id="fieldSerial" type="text" placeholder="例：755081 / 65R19982" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono focus:outline-none focus:border-amber-500" />
           </div>
-          <div>
+          <div class="physical-only">
             <label for="fieldLocation" class="block text-[11px] font-mono text-tele-muted mb-1">設置場所・保管場所</label>
             <input id="fieldLocation" type="text" list="locationSuggestions" placeholder="例：リビング・空調 / キッチン / デスク" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500" />
             <datalist id="locationSuggestions">
@@ -363,45 +417,45 @@
               <option value="disposed">手放し済</option>
             </select>
           </div>
-          <div>
+          <div class="physical-only">
             <label for="fieldMfgYear" class="block text-[11px] font-mono text-tele-muted mb-1">製造年（西暦・任意）</label>
             <input id="fieldMfgYear" type="number" min="1980" max="2040" placeholder="例：2025" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono" />
           </div>
 
           <div>
-            <label for="fieldPurchaseDate" class="block text-[11px] font-mono text-tele-muted mb-1">購入日</label>
+            <label for="fieldPurchaseDate" id="labelFieldPurchaseDate" class="block text-[11px] font-mono text-tele-muted mb-1">購入日</label>
             <input id="fieldPurchaseDate" type="date" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text" />
           </div>
-          <div>
+          <div class="physical-only">
             <label for="fieldWarrantyUntil" class="block text-[11px] font-mono text-tele-muted mb-1">保証期限（メーカー/延長）</label>
             <input id="fieldWarrantyUntil" type="date" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text" />
           </div>
 
-          <div>
+          <div class="physical-only">
             <label for="fieldStore" class="block text-[11px] font-mono text-tele-muted mb-1">購入店舗・サイト</label>
             <input id="fieldStore" type="text" placeholder="例：ヨドバシ / Amazon / 公式ストア" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text" />
           </div>
           <div>
-            <label for="fieldPrice" class="block text-[11px] font-mono text-tele-muted mb-1">購入価格（円・任意）</label>
+            <label for="fieldPrice" id="labelFieldPrice" class="block text-[11px] font-mono text-tele-muted mb-1">購入価格（円・任意）</label>
             <input id="fieldPrice" type="number" min="0" step="1" placeholder="例：49800" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text font-mono" />
           </div>
         </div>
 
         <!-- Links -->
         <div class="bg-tele-bg border border-tele-border p-3 space-y-2.5">
-          <div class="text-[11px] font-mono text-tele-cyan uppercase">MANUAL &amp; SUPPORT LINKS</div>
+          <div id="labelLinksSection" class="text-[11px] font-mono text-tele-cyan uppercase">MANUAL &amp; SUPPORT LINKS</div>
           <div>
-            <label for="fieldManualUrl" class="block text-[11px] font-mono text-tele-muted mb-1">メイン取扱説明書 URL（複数リンクやPDF保存は詳細画面からでも追加可）</label>
+            <label for="fieldManualUrl" id="labelFieldManualUrl" class="block text-[11px] font-mono text-tele-muted mb-1">メイン取扱説明書 URL（複数リンクやPDF保存は詳細画面からでも追加可）</label>
             <input id="fieldManualUrl" type="url" placeholder="https://..." class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text font-mono text-xs focus:outline-none focus:border-tele-cyan" />
           </div>
           <div>
-            <label for="fieldSupportUrl" class="block text-[11px] font-mono text-tele-muted mb-1">サポート / 商品ページ URL（任意）</label>
+            <label for="fieldSupportUrl" id="labelFieldSupportUrl" class="block text-[11px] font-mono text-tele-muted mb-1">サポート / 商品ページ URL（任意）</label>
             <input id="fieldSupportUrl" type="url" placeholder="https://..." class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text font-mono text-xs focus:outline-none focus:border-tele-cyan" />
           </div>
         </div>
 
         <!-- Consumables & Accessories -->
-        <div class="space-y-3">
+        <div class="physical-only space-y-3">
           <div>
             <label for="fieldConsumables" class="block text-[11px] font-mono text-tele-muted mb-1">消耗品・交換パーツ（1行につき1つ・例：交換用集塵フィルター：KAFP102A4（10年目安））</label>
             <textarea id="fieldConsumables" rows="2" placeholder="交換用集塵フィルター：KAFP102A4（10年目安）" class="w-full px-3 py-2 bg-tele-bg border border-tele-border text-tele-text"></textarea>
@@ -462,8 +516,26 @@
           <img id="detailPhoto" alt="アイテム写真" class="w-full max-h-56 object-cover border border-tele-border" />
         </div>
 
+        <!-- Subscription Billing Strip -->
+        <div id="detailSubStrip" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="bg-tele-bg border border-rose-500/40 p-2.5">
+            <div class="text-[10px] font-mono text-rose-300">BILLING / 料金</div>
+            <div id="detailSubPrice" class="text-base font-mono font-bold text-rose-400 mt-0.5">—</div>
+            <div id="detailSubMonthlySub" class="text-[10px] font-mono text-tele-muted mt-0.5"></div>
+          </div>
+          <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-mono text-tele-muted">NEXT RENEWAL / 次回更新</div>
+              <div id="detailSubRenewal" class="text-sm font-mono font-bold text-tele-text mt-0.5 truncate">—</div>
+            </div>
+            <button id="btnAdvanceRenewal" type="button" class="px-2 py-1.5 border border-rose-500/50 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold shrink-0" title="次回更新日を1周期進める">
+              +1周期
+            </button>
+          </div>
+        </div>
+
         <!-- Model & Serial Copy Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div id="detailPhysicalStrip" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[10px] font-mono text-tele-muted">MODEL / 型番</div>
@@ -488,8 +560,8 @@
         <div class="bg-tele-bg border border-emerald-500/40 p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-[10px] font-mono text-emerald-400 uppercase">LOCAL MANUAL PDF（オフライン保存）</div>
-              <p class="text-[11px] text-tele-muted">一度保存すればネット不要・リンク切れなしで即開けます</p>
+              <div id="detailPdfHeading" class="text-[10px] font-mono text-emerald-400 uppercase">LOCAL MANUAL PDF（オフライン保存）</div>
+              <p class="text-[11px] text-tele-muted">iCloud等から選んだPDFも端末内へバイナリ保存してオフラインで開けます</p>
             </div>
             <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-[#0b0e13] text-xs font-bold cursor-pointer shrink-0 transition">
               <i data-lucide="file-plus" class="w-3.5 h-3.5"></i>PDF保存
@@ -502,10 +574,10 @@
         <!-- Web Manual & Support Links (Inline Edit + Multi-Link) -->
         <div class="bg-tele-bg border border-tele-cyan/40 p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-[10px] font-mono text-tele-cyan uppercase">WEB LINKS（取説・サポートURL）</div>
+            <div id="detailLinksHeading" class="text-[10px] font-mono text-tele-cyan uppercase">WEB LINKS（取説・サポートURL）</div>
             <div class="flex items-center gap-1.5">
               <a id="btnSearchOfficialManual" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 border border-tele-border bg-tele-surface hover:bg-tele-panel text-[11px] text-tele-muted hover:text-white">
-                <i data-lucide="search" class="w-3 h-3"></i>公式取説を検索
+                <i data-lucide="search" class="w-3 h-3"></i><span id="detailSearchBtnText">公式取説を検索</span>
               </a>
               <button id="btnToggleAddLink" type="button" class="inline-flex items-center gap-1 px-2 py-1 border border-tele-cyan/60 bg-tele-cyan/15 text-tele-cyan hover:bg-tele-cyan/25 text-[11px] font-bold">
                 <i data-lucide="plus" class="w-3 h-3"></i>リンク追加
@@ -591,6 +663,36 @@
     </div>
   </div>
 
+  <!-- ==================== PDF VIEWER MODAL (Safari / iOS PWA Fallback) ==================== -->
+  <div id="pdfViewerModal" class="fixed inset-0 z-[65] hidden bg-black/85 flex flex-col p-2 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-tele-surface border border-emerald-500/50 w-full max-w-5xl mx-auto flex-1 flex flex-col overflow-hidden">
+      <div class="px-3 py-2.5 border-b border-tele-border bg-[#0d1117] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0 flex-1">
+          <div id="pdfViewerTitle" class="text-xs sm:text-sm font-bold text-tele-text truncate">PDF</div>
+          <div id="pdfViewerMeta" class="text-[10px] font-mono text-tele-muted truncate"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnPdfShare" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500 text-[#0b0e13] text-xs font-bold">
+            <i data-lucide="share" class="w-3.5 h-3.5"></i>共有・別アプリ
+          </button>
+          <a id="btnPdfNewTab" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 border border-tele-cyan/60 bg-tele-cyan/15 text-tele-cyan text-xs font-bold">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>別タブ
+          </a>
+          <a id="btnPdfDownload" href="#" download="manual.pdf" class="inline-flex items-center gap-1 px-2.5 py-1.5 border border-tele-border bg-tele-panel text-tele-text text-xs font-bold">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>保存
+          </a>
+          <button id="btnClosePdfViewer" type="button" class="p-1.5 text-tele-muted hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="flex-1 bg-tele-bg relative">
+        <iframe id="pdfViewerFrame" title="PDFプレビュー" class="w-full h-full border-0 bg-white"></iframe>
+      </div>
+      <div class="px-3 py-1.5 border-t border-tele-border bg-[#0d1117] text-[10px] text-tele-muted">
+        ※ iPhone等で2ページ目以降がスクロールできない場合は、右上の「共有・別アプリ」または「保存」から開いてください。
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== CONFIRM MODAL ==================== -->
   <div id="confirmModal" class="fixed inset-0 z-[70] hidden bg-black/75 flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-tele-surface border border-tele-border w-full max-w-sm p-4 space-y-3">
@@ -613,19 +715,28 @@
       const PDF_STORE_NAME = 'pdfs';
 
       const CATEGORIES = {
-        appliance: { id: 'appliance', label: '家電', short: '家電', color: '#f59e0b', badge: 'border-amber-500/60 text-amber-300 bg-amber-500/10' },
-        gadget:    { id: 'gadget',    label: 'PC・ガジェット', short: 'PC・ガジェット', color: '#38bdf8', badge: 'border-sky-500/60 text-sky-300 bg-sky-500/10' },
-        av:        { id: 'av',        label: 'AV・カメラ', short: 'AV・カメラ', color: '#a78bfa', badge: 'border-violet-500/60 text-violet-300 bg-violet-500/10' },
-        hobby:     { id: 'hobby',     label: '趣味・スポーツ', short: '趣味・スポーツ', color: '#10b981', badge: 'border-emerald-500/60 text-emerald-300 bg-emerald-500/10' },
-        home:      { id: 'home',      label: '住設・その他', short: '住設・その他', color: '#94a3b8', badge: 'border-slate-500/60 text-slate-300 bg-slate-500/10' }
+        appliance:    { id: 'appliance',    label: '家電',         short: '家電',         color: '#f59e0b', badge: 'border-amber-500/60 text-amber-300 bg-amber-500/10' },
+        gadget:       { id: 'gadget',       label: 'PC・ガジェット', short: 'PC・ガジェット', color: '#38bdf8', badge: 'border-sky-500/60 text-sky-300 bg-sky-500/10' },
+        av:           { id: 'av',           label: 'AV・カメラ',    short: 'AV・カメラ',    color: '#a78bfa', badge: 'border-violet-500/60 text-violet-300 bg-violet-500/10' },
+        hobby:        { id: 'hobby',        label: '趣味・スポーツ', short: '趣味・スポーツ', color: '#10b981', badge: 'border-emerald-500/60 text-emerald-300 bg-emerald-500/10' },
+        home:         { id: 'home',         label: '住設・その他',  short: '住設・その他',  color: '#94a3b8', badge: 'border-slate-500/60 text-slate-300 bg-slate-500/10' },
+        subscription: { id: 'subscription', label: 'サブスク',      short: 'サブスク',      color: '#f43f5e', badge: 'border-rose-500/60 text-rose-300 bg-rose-500/10' }
       };
-      const CATEGORY_ORDER = ['appliance', 'gadget', 'av', 'hobby', 'home'];
+      const CATEGORY_ORDER = ['appliance', 'gadget', 'av', 'hobby', 'home', 'subscription'];
 
       const STATUS_MAP = {
-        active:   { label: '使用中', badge: 'border-emerald-500/50 text-emerald-300 bg-emerald-500/10' },
-        stored:   { label: '保管中', badge: 'border-sky-500/50 text-sky-300 bg-sky-500/10' },
-        selling:  { label: '売却・処分予定', badge: 'border-amber-500/50 text-amber-300 bg-amber-500/10' },
-        disposed: { label: '手放し済', badge: 'border-tele-border text-tele-muted bg-tele-bg' }
+        active:   { label: '使用中',      subLabel: '契約中',    badge: 'border-emerald-500/50 text-emerald-300 bg-emerald-500/10' },
+        stored:   { label: '保管中',      subLabel: '一時停止',  badge: 'border-sky-500/50 text-sky-300 bg-sky-500/10' },
+        selling:  { label: '売却・処分予定', subLabel: '解約検討中', badge: 'border-amber-500/50 text-amber-300 bg-amber-500/10' },
+        disposed: { label: '手放し済',     subLabel: '解約済',    badge: 'border-tele-border text-tele-muted bg-tele-bg' }
+      };
+
+      const BILLING_CYCLES = {
+        monthly:   { label: '月額',      short: '/月' },
+        yearly:    { label: '年額',      short: '/年' },
+        quarterly: { label: '3ヶ月ごと', short: '/3ヶ月' },
+        weekly:    { label: '週額',      short: '/週' },
+        other:     { label: 'その他',    short: '' }
       };
 
       const KEEP_SEED_ITEMS = [
@@ -680,8 +791,8 @@
         }
       ];
 
-      const GEMINI_PROMPT = `添付の写真（銘板・本体・レシート等）または製品情報をもとに、所有物管理アプリ「MonoVault」取込用のJSONを作成してください。
-公式の取扱説明書ページまたはPDFのURL、交換用フィルター・電池などの主要消耗品型番も調べて埋めてください。
+      const GEMINI_PROMPT = `添付の写真（銘板・本体・レシート等）または製品・サブスク情報をもとに、所有物＆契約管理アプリ「MonoVault v1.2」取込用のJSONを作成してください。
+家電・ガジェットは公式の取扱説明書URLと主要消耗品型番を、サブスクは管理・解約URLと課金周期・次回更新日・決済手段を埋めてください。
 象印のメーカー名は「象印(ZOJIRUSHI)」としてください。出力はJSONコードブロックのみにしてください。
 
 category の選択肢:
@@ -690,23 +801,27 @@ category の選択肢:
 - "av" (AV・カメラ)
 - "hobby" (趣味・スポーツ)
 - "home" (住設・その他)
+- "subscription" (サブスク)
 
 JSONスキーマ:
 {
   "category": "appliance",
-  "name": "製品名（例：加湿空気清浄機）",
-  "maker": "メーカー名",
-  "model": "型番（機種番号）",
-  "serial": "製造番号（わかる場合）",
-  "location": "設置場所（例：リビング・空調 / キッチン / デスク・書斎）",
+  "name": "製品名 または サービス名",
+  "maker": "メーカー名 または 提供元",
+  "model": "型番 または プラン名",
+  "serial": "製造番号（物理アイテムのみ）",
+  "location": "設置場所（物理アイテムのみ）",
   "status": "active",
   "mfgYear": "2025",
-  "purchaseDate": "YYYY-MM-DD",
-  "warrantyUntil": "YYYY-MM-DD",
+  "purchaseDate": "YYYY-MM-DD（購入日 または 契約開始日）",
+  "warrantyUntil": "YYYY-MM-DD（保証期限）",
   "store": "購入店舗",
-  "price": "",
+  "price": "金額（数字のみ）",
+  "billingCycle": "monthly / yearly / quarterly / weekly（サブスクのみ）",
+  "nextRenewal": "YYYY-MM-DD（次回更新日・サブスクのみ）",
+  "paymentMethod": "決済手段（サブスクのみ）",
   "links": [
-    { "label": "取扱説明書", "url": "公式取扱説明書URL" }
+    { "label": "取扱説明書 / 管理・解約ページ", "url": "公式URL" }
   ],
   "consumables": ["交換用フィルター：型番（目安）"],
   "accessories": "付属品・外箱メモ",
@@ -717,6 +832,7 @@ JSONスキーマ:
       let pdfDbPromise = null;
       let pdfMetaMap = {}; // itemId -> [{ id, itemId, label, fileName, size, createdAt }]
       let activeObjectUrls = [];
+      let currentViewerPdf = null;
 
       function openPdfDb() {
         if (pdfDbPromise) return pdfDbPromise;
@@ -736,6 +852,25 @@ JSONスキーマ:
         return pdfDbPromise;
       }
 
+      function getRecordByteSize(r) {
+        if (r.size) return r.size;
+        if (r.data && r.data.byteLength) return r.data.byteLength;
+        if (r.blob && r.blob.size) return r.blob.size;
+        return 0;
+      }
+
+      function buildPdfBlob(rec) {
+        if (!rec) return null;
+        if (rec.data instanceof ArrayBuffer || ArrayBuffer.isView(rec.data)) {
+          return new Blob([rec.data], { type: 'application/pdf' });
+        }
+        if (rec.blob instanceof Blob) {
+          return rec.blob.type === 'application/pdf' ? rec.blob : new Blob([rec.blob], { type: 'application/pdf' });
+        }
+        if (rec.blob) return new Blob([rec.blob], { type: 'application/pdf' });
+        return null;
+      }
+
       async function loadAllPdfMeta() {
         try {
           const db = await openPdfDb();
@@ -747,14 +882,15 @@ JSONスキーマ:
               let totalCount = 0;
               let totalBytes = 0;
               (req.result || []).forEach(r => {
+                const sz = getRecordByteSize(r);
                 if (!map[r.itemId]) map[r.itemId] = [];
                 map[r.itemId].push({
                   id: r.id, itemId: r.itemId, label: r.label,
-                  fileName: r.fileName, size: r.size || (r.blob ? r.blob.size : 0),
+                  fileName: r.fileName, size: sz,
                   createdAt: r.createdAt || ''
                 });
                 totalCount++;
-                totalBytes += (r.size || (r.blob ? r.blob.size : 0));
+                totalBytes += sz;
               });
               pdfMetaMap = map;
               updatePdfStatsUI(totalCount, totalBytes);
@@ -770,16 +906,18 @@ JSONスキーマ:
       }
 
       async function savePdfRecord(itemId, file) {
+        const buffer = await file.arrayBuffer();
+        if (!buffer || buffer.byteLength === 0) throw new Error('EMPTY_FILE');
         const db = await openPdfDb();
         const label = file.name.replace(/\.pdf$/i, '') || '取扱説明書';
         const rec = {
           id: 'pdf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           itemId,
           label,
-          fileName: file.name,
-          size: file.size,
-          mimeType: file.type || 'application/pdf',
-          blob: file,
+          fileName: file.name || `${label}.pdf`,
+          size: buffer.byteLength,
+          mimeType: 'application/pdf',
+          data: buffer,
           createdAt: todayStr()
         };
         await new Promise((resolve, reject) => {
@@ -827,25 +965,66 @@ JSONスキーマ:
         await loadAllPdfMeta();
       }
 
+      function openPdfViewerModal(rec, blob, url) {
+        currentViewerPdf = { blob, fileName: rec.fileName || 'manual.pdf', label: rec.label || 'PDF', url };
+        document.getElementById('pdfViewerTitle').textContent = rec.label || rec.fileName || 'PDF';
+        document.getElementById('pdfViewerMeta').textContent = `${rec.fileName || 'manual.pdf'} · ${formatBytes(blob.size)}`;
+        document.getElementById('pdfViewerFrame').src = url;
+        document.getElementById('btnPdfNewTab').href = url;
+        const dlLink = document.getElementById('btnPdfDownload');
+        dlLink.href = url;
+        dlLink.download = rec.fileName || 'manual.pdf';
+        const shareBtn = document.getElementById('btnPdfShare');
+        let canShareFile = false;
+        try {
+          if (navigator.share && navigator.canShare) {
+            const testFile = new File([blob], rec.fileName || 'manual.pdf', { type: 'application/pdf' });
+            canShareFile = navigator.canShare({ files: [testFile] });
+          }
+        } catch (e) {}
+        shareBtn.classList.toggle('hidden', !canShareFile);
+        document.getElementById('pdfViewerModal').classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function closePdfViewerModal() {
+        document.getElementById('pdfViewerModal').classList.add('hidden');
+        document.getElementById('pdfViewerFrame').src = 'about:blank';
+        currentViewerPdf = null;
+      }
+
       async function openLocalPdf(pdfId) {
+        const isStandalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        let preWin = null;
+        if (!isStandalone) {
+          try {
+            preWin = window.open('', '_blank');
+            if (preWin && preWin.document) {
+              preWin.document.title = 'PDFを読み込み中...';
+              preWin.document.body.style.cssText = 'background:#0b0e13;color:#e6ebf2;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;';
+              preWin.document.body.textContent = 'ローカルPDFを読み込み中...';
+            }
+          } catch (e) { preWin = null; }
+        }
         try {
           const rec = await getPdfRecord(pdfId);
-          if (!rec || !rec.blob) { showToast('PDFが見つかりませんでした'); return; }
-          const blob = rec.blob instanceof Blob ? rec.blob : new Blob([rec.blob], { type: 'application/pdf' });
+          const blob = buildPdfBlob(rec);
+          if (!blob || blob.size === 0) {
+            if (preWin && !preWin.closed) preWin.close();
+            showToast('PDFデータが壊れているか空です。削除して保存し直してください');
+            return;
+          }
           const url = URL.createObjectURL(blob);
           activeObjectUrls.push(url);
-          const win = window.open(url, '_blank');
-          if (!win) {
-            const a = document.createElement('a');
-            a.href = url;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+          if (preWin && !preWin.closed) {
+            preWin.location.replace(url);
+          } else {
+            openPdfViewerModal(rec, blob, url);
           }
         } catch (e) {
-          showToast('PDFを開けませんでした');
+          if (preWin && !preWin.closed) preWin.close();
+          showToast('PDFを開けませんでした（再保存をお試しください）');
         }
       }
 
@@ -917,7 +1096,52 @@ JSONスキーマ:
         toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
       }
 
-      function normalizeLinks(raw) {
+      function getStatusLabel(status, category) {
+        const st = STATUS_MAP[status] || STATUS_MAP.active;
+        return category === 'subscription' ? st.subLabel : st.label;
+      }
+      function calcMonthlyCost(it) {
+        if (it.category !== 'subscription') return 0;
+        const p = Number(it.price);
+        if (!p || isNaN(p) || p <= 0) return 0;
+        const c = it.billingCycle || 'monthly';
+        if (c === 'yearly') return Math.round(p / 12);
+        if (c === 'quarterly') return Math.round(p / 3);
+        if (c === 'weekly') return Math.round(p * 52 / 12);
+        return Math.round(p);
+      }
+      function formatSubPrice(it) {
+        const p = Number(it.price);
+        if (!p || isNaN(p)) return '金額未登録';
+        const c = BILLING_CYCLES[it.billingCycle] || BILLING_CYCLES.monthly;
+        return `¥${p.toLocaleString()}${c.short}`;
+      }
+      function getRenewalInfo(nextRenewal) {
+        if (!nextRenewal || !/^\d{4}-\d{2}-\d{2}$/.test(nextRenewal)) return null;
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const target = new Date(nextRenewal + 'T00:00:00');
+        if (isNaN(target)) return null;
+        const days = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+        if (days < 0) return { days, text: `更新日経過 (${nextRenewal})`, badge: 'border-rose-500/70 text-rose-300 bg-rose-500/20' };
+        if (days === 0) return { days, text: '本日更新', badge: 'border-rose-500/70 text-rose-300 bg-rose-500/20' };
+        if (days <= 7) return { days, text: `あと${days}日で更新`, badge: 'border-rose-500/60 text-rose-300 bg-rose-500/15' };
+        if (days <= 30) return { days, text: `あと${days}日 (${nextRenewal})`, badge: 'border-amber-500/60 text-amber-300 bg-amber-500/10' };
+        return { days, text: `次回 ${nextRenewal}`, badge: 'border-emerald-500/50 text-emerald-300 bg-emerald-500/10' };
+      }
+      function advanceRenewalDate(dateStr, cycle) {
+        const base = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) ? new Date(dateStr + 'T00:00:00') : new Date();
+        if (isNaN(base)) return todayStr();
+        const c = cycle || 'monthly';
+        if (c === 'yearly') base.setFullYear(base.getFullYear() + 1);
+        else if (c === 'quarterly') base.setMonth(base.getMonth() + 3);
+        else if (c === 'weekly') base.setDate(base.getDate() + 7);
+        else base.setMonth(base.getMonth() + 1);
+        return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+      }
+
+      function normalizeLinks(raw, cat) {
+        const defLabel = cat === 'subscription' ? '管理・解約ページ' : '取扱説明書';
         const out = [];
         if (Array.isArray(raw.links)) {
           raw.links.forEach((l, idx) => {
@@ -926,15 +1150,14 @@ JSONスキーマ:
             if (!u) return;
             out.push({
               id: l.id || ('lnk-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5)),
-              label: String(l.label || '取扱説明書').trim(),
+              label: String(l.label || defLabel).trim(),
               url: u
             });
           });
         }
-        // Migrate legacy v1.0 manualUrl / supportUrl if links is empty
         if (!out.length) {
           if (raw.manualUrl && String(raw.manualUrl).trim()) {
-            out.push({ id: 'lnk-m-' + Math.random().toString(36).slice(2, 7), label: '取扱説明書', url: String(raw.manualUrl).trim() });
+            out.push({ id: 'lnk-m-' + Math.random().toString(36).slice(2, 7), label: defLabel, url: String(raw.manualUrl).trim() });
           }
           if (raw.supportUrl && String(raw.supportUrl).trim()) {
             out.push({ id: 'lnk-s-' + Math.random().toString(36).slice(2, 7), label: 'サポート・商品', url: String(raw.supportUrl).trim() });
@@ -959,13 +1182,16 @@ JSONスキーマ:
               text: String(l.text).trim()
             }))
           : [];
-        const links = normalizeLinks(raw);
+        const links = normalizeLinks(raw, cat);
+        const billingCycle = cat === 'subscription'
+          ? (BILLING_CYCLES[raw.billingCycle] ? raw.billingCycle : 'monthly')
+          : '';
         return {
           id: raw.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           category: cat,
           name: String(raw.name || '').trim(),
           maker: String(raw.maker || '').trim(),
-          model: String(raw.model || '').trim(),
+          model: String(raw.model || raw.planName || '').trim(),
           serial: String(raw.serial || '').trim(),
           location: String(raw.location || '').trim(),
           status,
@@ -973,7 +1199,10 @@ JSONスキーマ:
           purchaseDate: String(raw.purchaseDate || '').trim(),
           warrantyUntil: String(raw.warrantyUntil || '').trim(),
           store: String(raw.store || '').trim(),
-          price: raw.price != null ? String(raw.price).trim() : '',
+          price: raw.price != null ? String(raw.price).replace(/[^0-9]/g, '') : '',
+          billingCycle,
+          nextRenewal: String(raw.nextRenewal || '').trim(),
+          paymentMethod: String(raw.paymentMethod || '').trim(),
           links,
           manualUrl: links[0] ? links[0].url : '',
           supportUrl: links[1] ? links[1].url : '',
@@ -1066,11 +1295,15 @@ JSONスキーマ:
       // KPIs & Inventory View
       function updateKPIs() {
         const activeItems = items.filter(i => i.status === 'active' || i.status === 'stored');
+        const activeSubs = items.filter(i => i.category === 'subscription' && (i.status === 'active' || i.status === 'selling'));
+        const subsMonthlyTotal = activeSubs.reduce((sum, s) => sum + calcMonthlyCost(s), 0);
         const localPdfCount = Object.values(pdfMetaMap).reduce((s, arr) => s + arr.length, 0);
         const manuals = items.filter(i => (i.links || []).some(l => safeUrl(l.url))).length;
         const consumables = items.filter(i => i.consumables.length > 0).length;
 
         document.getElementById('kpiActive').textContent = activeItems.length;
+        document.getElementById('kpiSubsMonthly').textContent = `¥${subsMonthlyTotal.toLocaleString()}`;
+        document.getElementById('kpiSubsCount').textContent = `${activeSubs.length}件契約中`;
         document.getElementById('kpiLocalPdfs').textContent = localPdfCount;
         document.getElementById('kpiManuals').textContent = manuals;
         document.getElementById('kpiConsumables').textContent = consumables;
@@ -1084,7 +1317,10 @@ JSONスキーマ:
         ];
         document.getElementById('categoryTabs').innerHTML = tabs.map(t => {
           const act = state.catTab === t.id;
-          return `<button type="button" data-cat-tab="${t.id}" class="px-2.5 py-1.5 text-xs font-bold border whitespace-nowrap transition ${act ? 'bg-amber-500 text-[#0b0e13] border-amber-500' : 'bg-tele-bg text-tele-muted border-tele-border hover:text-white'}">${t.label}</button>`;
+          const actCls = t.id === 'subscription'
+            ? 'bg-rose-500 text-white border-rose-500'
+            : 'bg-amber-500 text-[#0b0e13] border-amber-500';
+          return `<button type="button" data-cat-tab="${t.id}" class="px-2.5 py-1.5 text-xs font-bold border whitespace-nowrap transition ${act ? actCls : 'bg-tele-bg text-tele-muted border-tele-border hover:text-white'}">${t.label}</button>`;
         }).join('');
       }
 
@@ -1109,7 +1345,7 @@ JSONスキーマ:
             if (state.extraFilter.type === 'maker' && it.maker !== state.extraFilter.value) return false;
           }
           if (q) {
-            const hay = [it.name, it.maker, it.model, it.serial, it.location, it.store, it.accessories, it.notes, ...it.consumables].join(' ').toLowerCase();
+            const hay = [it.name, it.maker, it.model, it.serial, it.location, it.store, it.paymentMethod, it.accessories, it.notes, ...it.consumables].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1144,13 +1380,16 @@ JSONスキーマ:
         empty.classList.add('hidden');
 
         grid.innerHTML = list.map(it => {
+          const isSub = it.category === 'subscription';
           const cat = CATEGORIES[it.category] || CATEGORIES.appliance;
           const st = STATUS_MAP[it.status] || STATUS_MAP.active;
+          const stLabel = getStatusLabel(it.status, it.category);
           const localPdfs = pdfMetaMap[it.id] || [];
           const primaryLink = (it.links || []).find(l => safeUrl(l.url));
           const mUrl = primaryLink ? safeUrl(primaryLink.url) : '';
           const elapsed = calcElapsed(it.purchaseDate, it.mfgYear);
-          const wInfo = getWarrantyInfo(it.warrantyUntil);
+          const wInfo = !isSub ? getWarrantyInfo(it.warrantyUntil) : null;
+          const rInfo = isSub ? getRenewalInfo(it.nextRenewal) : null;
 
           let actionBtn = '';
           if (localPdfs.length) {
@@ -1158,13 +1397,43 @@ JSONスキーマ:
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>ローカルPDF${localPdfs.length > 1 ? ` (${localPdfs.length})` : ''}
             </button>`;
           } else if (mUrl) {
-            actionBtn = `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-tele-cyan/15 hover:bg-tele-cyan/25 border border-tele-cyan/60 text-tele-cyan text-xs font-bold shrink-0 transition">
-              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>取説を開く
+            actionBtn = `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 ${isSub ? 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/60 text-rose-300' : 'bg-tele-cyan/15 hover:bg-tele-cyan/25 border-tele-cyan/60 text-tele-cyan'} border text-xs font-bold shrink-0 transition">
+              <i data-lucide="${isSub ? 'external-link' : 'book-open'}" class="w-3.5 h-3.5"></i>${isSub ? '管理・解約' : '取説を開く'}
             </a>`;
           } else {
             actionBtn = `<a href="${esc(buildManualSearchUrl(it))}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2 py-1.5 bg-tele-bg hover:bg-tele-panel border border-tele-border text-tele-muted text-[11px] font-semibold shrink-0 transition">
-              <i data-lucide="search" class="w-3 h-3"></i>取説を検索
+              <i data-lucide="search" class="w-3 h-3"></i>${isSub ? '管理ページ検索' : '取説を検索'}
             </a>`;
+          }
+
+          let middleStrip = '';
+          if (isSub) {
+            const monthlyEquiv = calcMonthlyCost(it);
+            const showEquiv = it.billingCycle && it.billingCycle !== 'monthly' && monthlyEquiv > 0;
+            middleStrip = `
+              <div class="bg-tele-bg border border-rose-500/30 px-2.5 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[9px] font-mono text-rose-300 uppercase">BILLING / 料金</div>
+                  <div class="text-xs sm:text-sm font-mono font-bold text-rose-400 truncate">
+                    ${esc(formatSubPrice(it))}${showEquiv ? `<span class="text-[10px] text-tele-muted font-normal ml-1.5">(月¥${monthlyEquiv.toLocaleString()})</span>` : ''}
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[9px] font-mono text-tele-muted uppercase">NEXT RENEWAL</div>
+                  <div class="text-[11px] font-mono font-bold text-tele-text">${esc(it.nextRenewal || '未設定')}</div>
+                </div>
+              </div>`;
+          } else {
+            middleStrip = `
+              <div class="bg-tele-bg border border-tele-border px-2.5 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[9px] font-mono text-tele-muted uppercase">MODEL / 型番</div>
+                  <div class="text-xs sm:text-sm font-mono font-bold text-amber-400 truncate">${esc(it.model || '未登録')}</div>
+                </div>
+                ${it.model ? `<button type="button" data-copy-model="${esc(it.model)}" class="px-2 py-1 border border-tele-border bg-tele-surface hover:bg-tele-panel text-[11px] font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i>コピー
+                </button>` : ''}
+              </div>`;
           }
 
           return `<article data-item-id="${esc(it.id)}" class="item-card cursor-pointer bg-tele-surface border border-tele-border hover:border-amber-500/60 transition flex flex-col">
@@ -1174,29 +1443,23 @@ JSONスキーマ:
                 <div class="min-w-0">
                   <div class="flex flex-wrap gap-1 mb-1">
                     <span class="px-1.5 py-0.5 text-[10px] font-bold border ${cat.badge}">${cat.short}</span>
-                    ${it.location ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.location)}</span>` : ''}
+                    ${!isSub && it.location ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.location)}</span>` : ''}
+                    ${isSub && it.model ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.model)}</span>` : ''}
+                    ${isSub && it.paymentMethod ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-cyan">${esc(it.paymentMethod)}</span>` : ''}
                     ${localPdfs.length ? `<span class="px-1.5 py-0.5 text-[10px] font-mono border border-emerald-500/50 text-emerald-300 bg-emerald-500/10">OFFLINE PDF</span>` : ''}
-                    ${it.status !== 'active' ? `<span class="px-1.5 py-0.5 text-[10px] border ${st.badge}">${st.label}</span>` : ''}
+                    ${it.status !== 'active' ? `<span class="px-1.5 py-0.5 text-[10px] border ${st.badge}">${stLabel}</span>` : ''}
                     ${wInfo && wInfo.active ? `<span class="px-1.5 py-0.5 text-[10px] font-mono border ${wInfo.badge}">${esc(wInfo.text)}</span>` : ''}
+                    ${rInfo && it.status !== 'disposed' ? `<span class="px-1.5 py-0.5 text-[10px] font-mono border ${rInfo.badge}">${esc(rInfo.text)}</span>` : ''}
                   </div>
                   <h3 class="text-sm sm:text-base font-bold text-tele-text truncate">${esc(it.name)}</h3>
-                  <p class="text-[11px] text-tele-muted truncate">${esc(it.maker || 'メーカー未登録')}</p>
+                  <p class="text-[11px] text-tele-muted truncate">${esc(it.maker || (isSub ? '提供元未登録' : 'メーカー未登録'))}</p>
                 </div>
                 <button type="button" data-toggle-pin="${esc(it.id)}" class="p-1 text-tele-muted hover:text-amber-400 shrink-0" title="ピン留め切替">
                   <i data-lucide="pin" class="w-4 h-4 ${it.pinned ? 'text-amber-400 fill-amber-400' : ''}"></i>
                 </button>
               </div>
 
-              <!-- Model Number Strip -->
-              <div class="bg-tele-bg border border-tele-border px-2.5 py-2 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[9px] font-mono text-tele-muted uppercase">MODEL / 型番</div>
-                  <div class="text-xs sm:text-sm font-mono font-bold text-amber-400 truncate">${esc(it.model || '未登録')}</div>
-                </div>
-                ${it.model ? `<button type="button" data-copy-model="${esc(it.model)}" class="px-2 py-1 border border-tele-border bg-tele-surface hover:bg-tele-panel text-[11px] font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
-                  <i data-lucide="copy" class="w-3 h-3"></i>コピー
-                </button>` : ''}
-              </div>
+              ${middleStrip}
 
               ${it.photo ? `<img src="${it.photo}" alt="${esc(it.name)}" class="w-full h-28 object-cover border border-tele-border" />` : ''}
 
@@ -1209,7 +1472,7 @@ JSONスキーマ:
 
               <div class="mt-auto pt-2.5 border-t border-tele-border flex items-center justify-between gap-2">
                 <div class="text-[11px] font-mono text-tele-muted truncate">
-                  ${it.purchaseDate ? `購入 ${esc(it.purchaseDate)}${elapsed ? ` (${elapsed})` : ''}` : (elapsed || (it.serial ? `S/N: ${esc(it.serial)}` : '詳細を開く'))}
+                  ${it.purchaseDate ? `${isSub ? '開始' : '購入'} ${esc(it.purchaseDate)}${elapsed ? ` (${elapsed})` : ''}` : (elapsed || (it.serial ? `S/N: ${esc(it.serial)}` : '詳細を開く'))}
                 </div>
                 ${actionBtn}
               </div>
@@ -1221,6 +1484,41 @@ JSONスキーマ:
 
       // ==================== CARE VIEW ====================
       function renderCareView() {
+        const subs = items
+          .filter(i => i.category === 'subscription' && (i.status === 'active' || i.status === 'selling'))
+          .sort((a, b) => (a.nextRenewal || '9999-99-99').localeCompare(b.nextRenewal || '9999-99-99'));
+        const monthlyTotal = subs.reduce((s, x) => s + calcMonthlyCost(x), 0);
+        document.getElementById('careSubsMonthly').textContent = `月額換算 ¥${monthlyTotal.toLocaleString()}`;
+        document.getElementById('careSubsYearly').textContent = `年額 ¥${(monthlyTotal * 12).toLocaleString()}`;
+        const subsEl = document.getElementById('careSubsList');
+        if (!subs.length) {
+          subsEl.innerHTML = '<p class="text-xs text-tele-muted">契約中のサブスクはまだ登録されていません。右上の「登録」でカテゴリ「サブスク」を選んで追加できます。</p>';
+        } else {
+          subsEl.innerHTML = subs.map(it => {
+            const rInfo = getRenewalInfo(it.nextRenewal);
+            const mCost = calcMonthlyCost(it);
+            const primaryLink = (it.links || []).find(l => safeUrl(l.url));
+            return `<div class="bg-tele-bg border border-tele-border hover:border-rose-500/50 p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" data-open-detail="${esc(it.id)}" class="min-w-0 flex-1 text-left">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold text-tele-text hover:text-rose-300 truncate">${esc(it.name)}</span>
+                  ${it.model ? `<span class="text-[10px] font-mono text-tele-muted">${esc(it.model)}</span>` : ''}
+                  ${it.status === 'selling' ? `<span class="px-1.5 py-0.5 text-[10px] border border-amber-500/50 text-amber-300 bg-amber-500/10">解約検討中</span>` : ''}
+                </div>
+                <div class="text-[11px] font-mono text-tele-muted mt-0.5">
+                  <span class="text-rose-400 font-bold">${esc(formatSubPrice(it))}</span>
+                  ${it.billingCycle !== 'monthly' && mCost ? ` (月¥${mCost.toLocaleString()})` : ''}
+                  ${it.paymentMethod ? ` · ${esc(it.paymentMethod)}` : ''}
+                </div>
+              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${rInfo ? `<span class="px-2 py-0.5 text-[10px] font-mono border ${rInfo.badge}">${esc(rInfo.text)}</span>` : '<span class="text-[10px] font-mono text-tele-muted">更新日未設定</span>'}
+                ${primaryLink ? `<a href="${esc(safeUrl(primaryLink.url))}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 border border-rose-500/50 text-rose-300 hover:bg-rose-500/20 text-[10px] font-bold">管理</a>` : ''}
+              </div>
+            </div>`;
+          }).join('');
+        }
+
         const consItems = items.filter(i => i.consumables.length > 0 && i.status !== 'disposed');
         document.getElementById('careConsumablesCount').textContent = `${consItems.length}アイテム`;
         const consEl = document.getElementById('careConsumablesList');
@@ -1250,7 +1548,7 @@ JSONスキーマ:
 
         const wItems = items
           .map(it => ({ it, w: getWarrantyInfo(it.warrantyUntil) }))
-          .filter(x => x.w && x.it.status !== 'disposed')
+          .filter(x => x.w && x.it.status !== 'disposed' && x.it.category !== 'subscription')
           .sort((a, b) => a.w.days - b.w.days);
         const wEl = document.getElementById('careWarrantyList');
         wEl.innerHTML = wItems.length ? wItems.map(({ it, w }) => `
@@ -1277,7 +1575,7 @@ JSONスキーマ:
             </div>
             <div class="text-xs text-tele-text">${esc(l.text)}</div>
           </div>
-        `).join('') : '<p class="text-xs text-tele-muted">メンテナンス履歴はまだありません。各アイテムの詳細画面から追記できます。</p>';
+        `).join('') : '<p class="text-xs text-tele-muted">履歴はまだありません。各アイテムの詳細画面から追記できます。</p>';
       }
 
       // ==================== GROUPS VIEW ====================
@@ -1318,11 +1616,41 @@ JSONスキーマ:
       }
 
       // ==================== EDITOR MODAL ====================
+      function syncEditorMode() {
+        const isSub = state.editorCategory === 'subscription';
+        document.getElementById('subFieldsPanel').classList.toggle('hidden', !isSub);
+        document.querySelectorAll('#itemForm .physical-only').forEach(el => el.classList.toggle('hidden', isSub));
+
+        document.getElementById('labelFieldName').textContent = isSub ? 'サービス名 *' : '製品名 *';
+        document.getElementById('fieldName').placeholder = isSub ? '例：Amazon Prime / iCloud+ / Spotify' : '例：加湿空気清浄機 / 電気ケトル / Mac mini';
+        document.getElementById('labelFieldMaker').textContent = isSub ? '提供元・運営' : 'メーカー・ブランド';
+        document.getElementById('fieldMaker').placeholder = isSub ? '例：Apple / Google / Amazon' : '例：DAIKIN / 象印(ZOJIRUSHI) / SHARP';
+        document.getElementById('labelFieldModel').textContent = isSub ? 'プラン名（任意）' : '型番（機種番号）';
+        document.getElementById('fieldModel').placeholder = isSub ? '例：2TB / 個人プラン / ファミリー' : '例：MCK705AY-T / CK-DC10AM';
+        document.getElementById('labelFieldPurchaseDate').textContent = isSub ? '契約開始日（任意）' : '購入日';
+        document.getElementById('labelFieldPrice').textContent = isSub ? '料金（円）' : '購入価格（円・任意）';
+        document.getElementById('fieldPrice').placeholder = isSub ? '例：1280' : '例：49800';
+        document.getElementById('labelLinksSection').textContent = isSub ? 'MANAGEMENT & CANCEL LINKS' : 'MANUAL & SUPPORT LINKS';
+        document.getElementById('labelFieldManualUrl').textContent = isSub ? '管理・解約ページ URL' : 'メイン取扱説明書 URL（複数リンクやPDF保存は詳細画面からでも追加可）';
+        document.getElementById('labelFieldSupportUrl').textContent = isSub ? '公式サイト / 請求履歴 URL（任意）' : 'サポート / 商品ページ URL（任意）';
+
+        const statusSel = document.getElementById('fieldStatus');
+        const curVal = statusSel.value;
+        statusSel.innerHTML = Object.keys(STATUS_MAP).map(k =>
+          `<option value="${k}">${isSub ? STATUS_MAP[k].subLabel : STATUS_MAP[k].label}</option>`
+        ).join('');
+        statusSel.value = curVal || 'active';
+      }
+
       function renderEditorCategoryGrid() {
         document.getElementById('editorCategoryGrid').innerHTML = CATEGORY_ORDER.map(cid => {
           const act = cid === state.editorCategory;
-          return `<button type="button" data-editor-cat="${cid}" class="py-1.5 px-1 text-[11px] font-bold border transition ${act ? 'bg-amber-500 text-[#0b0e13] border-amber-500' : 'bg-tele-bg text-tele-muted border-tele-border hover:text-white'}">${CATEGORIES[cid].short}</button>`;
+          const actCls = cid === 'subscription'
+            ? 'bg-rose-500 text-white border-rose-500'
+            : 'bg-amber-500 text-[#0b0e13] border-amber-500';
+          return `<button type="button" data-editor-cat="${cid}" class="py-1.5 px-1 text-[11px] font-bold border transition ${act ? actCls : 'bg-tele-bg text-tele-muted border-tele-border hover:text-white'}">${CATEGORIES[cid].short}</button>`;
         }).join('');
+        syncEditorMode();
       }
 
       function openEditor(itemId = null) {
@@ -1344,6 +1672,9 @@ JSONスキーマ:
         document.getElementById('fieldWarrantyUntil').value = (it && it.warrantyUntil) || '';
         document.getElementById('fieldStore').value = (it && it.store) || '';
         document.getElementById('fieldPrice').value = (it && it.price) || '';
+        document.getElementById('fieldBillingCycle').value = (it && it.billingCycle) || 'monthly';
+        document.getElementById('fieldNextRenewal').value = (it && it.nextRenewal) || '';
+        document.getElementById('fieldPaymentMethod').value = (it && it.paymentMethod) || '';
         document.getElementById('fieldManualUrl').value = (it && it.links && it.links[0]) ? it.links[0].url : '';
         document.getElementById('fieldSupportUrl').value = (it && it.links && it.links[1]) ? it.links[1].url : '';
         document.getElementById('fieldConsumables').value = (it && it.consumables) ? it.consumables.join('\n') : '';
@@ -1367,22 +1698,25 @@ JSONスキーマ:
         }
 
         renderEditorCategoryGrid();
+        document.getElementById('fieldStatus').value = (it && it.status) || 'active';
         document.getElementById('editorModal').classList.remove('hidden');
         lucide.createIcons();
       }
 
       function saveFromEditor() {
+        const isSub = state.editorCategory === 'subscription';
         const name = document.getElementById('fieldName').value.trim();
-        if (!name) { showToast('製品名を入力してください'); return; }
+        if (!name) { showToast(isSub ? 'サービス名を入力してください' : '製品名を入力してください'); return; }
         const existing = state.editingId ? items.find(x => x.id === state.editingId) : null;
         const mUrl = document.getElementById('fieldManualUrl').value.trim();
         const sUrl = document.getElementById('fieldSupportUrl').value.trim();
 
-        // Preserve any 3rd+ links already saved on the item
         const extraLinks = existing && existing.links && existing.links.length > 2 ? existing.links.slice(2) : [];
         const links = [];
-        if (mUrl) links.push({ id: (existing && existing.links[0] && existing.links[0].id) || ('lnk-' + Date.now() + '-0'), label: (existing && existing.links[0] && existing.links[0].label) || '取扱説明書', url: mUrl });
-        if (sUrl) links.push({ id: (existing && existing.links[1] && existing.links[1].id) || ('lnk-' + Date.now() + '-1'), label: (existing && existing.links[1] && existing.links[1].label) || 'サポート・商品', url: sUrl });
+        const defMainLabel = isSub ? '管理・解約ページ' : '取扱説明書';
+        const defSubLabel = isSub ? '公式サイト' : 'サポート・商品';
+        if (mUrl) links.push({ id: (existing && existing.links[0] && existing.links[0].id) || ('lnk-' + Date.now() + '-0'), label: (existing && existing.links[0] && existing.links[0].label) || defMainLabel, url: mUrl });
+        if (sUrl) links.push({ id: (existing && existing.links[1] && existing.links[1].id) || ('lnk-' + Date.now() + '-1'), label: (existing && existing.links[1] && existing.links[1].label) || defSubLabel, url: sUrl });
         links.push(...extraLinks);
 
         const rec = normalizeItem({
@@ -1391,17 +1725,20 @@ JSONスキーマ:
           name,
           maker: document.getElementById('fieldMaker').value.trim(),
           model: document.getElementById('fieldModel').value.trim(),
-          serial: document.getElementById('fieldSerial').value.trim(),
-          location: document.getElementById('fieldLocation').value.trim(),
+          serial: isSub ? '' : document.getElementById('fieldSerial').value.trim(),
+          location: isSub ? '' : document.getElementById('fieldLocation').value.trim(),
           status: document.getElementById('fieldStatus').value,
-          mfgYear: document.getElementById('fieldMfgYear').value.trim(),
+          mfgYear: isSub ? '' : document.getElementById('fieldMfgYear').value.trim(),
           purchaseDate: document.getElementById('fieldPurchaseDate').value,
-          warrantyUntil: document.getElementById('fieldWarrantyUntil').value,
-          store: document.getElementById('fieldStore').value.trim(),
+          warrantyUntil: isSub ? '' : document.getElementById('fieldWarrantyUntil').value,
+          store: isSub ? '' : document.getElementById('fieldStore').value.trim(),
           price: document.getElementById('fieldPrice').value.trim(),
+          billingCycle: isSub ? document.getElementById('fieldBillingCycle').value : '',
+          nextRenewal: isSub ? document.getElementById('fieldNextRenewal').value : '',
+          paymentMethod: isSub ? document.getElementById('fieldPaymentMethod').value.trim() : '',
           links,
-          consumables: document.getElementById('fieldConsumables').value,
-          accessories: document.getElementById('fieldAccessories').value.trim(),
+          consumables: isSub ? [] : document.getElementById('fieldConsumables').value,
+          accessories: isSub ? '' : document.getElementById('fieldAccessories').value.trim(),
           notes: document.getElementById('fieldNotes').value.trim(),
           photo: state.editorPhoto,
           pinned: document.getElementById('fieldPinned').checked,
@@ -1412,14 +1749,15 @@ JSONスキーマ:
         if (state.editingId) {
           const idx = items.findIndex(x => x.id === state.editingId);
           if (idx >= 0) items[idx] = rec;
-          showToast('アイテムを更新しました');
+          showToast('更新しました');
         } else {
           items.unshift(rec);
-          showToast('新しいアイテムを登録しました');
+          showToast(isSub ? 'サブスクを登録しました' : '新しいアイテムを登録しました');
         }
         saveItems();
         updateLocationFilterOptions();
         renderCards();
+        if (state.view === 'care') renderCareView();
         document.getElementById('editorModal').classList.add('hidden');
       }
 
@@ -1496,39 +1834,64 @@ JSONスキーマ:
         state.detailId = id;
         closeInlineLinkForm();
 
+        const isSub = it.category === 'subscription';
         const cat = CATEGORIES[it.category] || CATEGORIES.appliance;
         const st = STATUS_MAP[it.status] || STATUS_MAP.active;
-        const wInfo = getWarrantyInfo(it.warrantyUntil);
+        const stLabel = getStatusLabel(it.status, it.category);
+        const wInfo = !isSub ? getWarrantyInfo(it.warrantyUntil) : null;
+        const rInfo = isSub ? getRenewalInfo(it.nextRenewal) : null;
 
         document.getElementById('detailBadges').innerHTML =
           `<span class="px-1.5 py-0.5 text-[10px] font-bold border ${cat.badge}">${cat.label}</span>` +
-          `<span class="px-1.5 py-0.5 text-[10px] border ${st.badge}">${st.label}</span>` +
-          (it.location ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.location)}</span>` : '');
+          `<span class="px-1.5 py-0.5 text-[10px] border ${st.badge}">${stLabel}</span>` +
+          (!isSub && it.location ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.location)}</span>` : '') +
+          (isSub && rInfo ? `<span class="px-1.5 py-0.5 text-[10px] font-mono border ${rInfo.badge}">${esc(rInfo.text)}</span>` : '');
 
         document.getElementById('detailName').textContent = it.name;
-        document.getElementById('detailMaker').textContent = it.maker || 'メーカー未登録';
+        document.getElementById('detailMaker').textContent = it.maker || (isSub ? '提供元未登録' : 'メーカー未登録');
 
         const pw = document.getElementById('detailPhotoWrap');
         if (it.photo) { document.getElementById('detailPhoto').src = it.photo; pw.classList.remove('hidden'); }
         else pw.classList.add('hidden');
 
-        document.getElementById('detailModelText').textContent = it.model || '—';
-        document.getElementById('detailSerialText').textContent = it.serial || '—';
-        document.getElementById('btnDetailCopyModel').classList.toggle('hidden', !it.model);
-        document.getElementById('btnDetailCopySerial').classList.toggle('hidden', !it.serial);
+        document.getElementById('detailSubStrip').classList.toggle('hidden', !isSub);
+        document.getElementById('detailPhysicalStrip').classList.toggle('hidden', isSub);
+        if (isSub) {
+          document.getElementById('detailSubPrice').textContent = formatSubPrice(it);
+          const mCost = calcMonthlyCost(it);
+          document.getElementById('detailSubMonthlySub').textContent = mCost
+            ? `月額換算 ¥${mCost.toLocaleString()} / 年額 ¥${(mCost * 12).toLocaleString()}`
+            : '';
+          document.getElementById('detailSubRenewal').textContent = it.nextRenewal || '未設定';
+        } else {
+          document.getElementById('detailModelText').textContent = it.model || '—';
+          document.getElementById('detailSerialText').textContent = it.serial || '—';
+          document.getElementById('btnDetailCopyModel').classList.toggle('hidden', !it.model);
+          document.getElementById('btnDetailCopySerial').classList.toggle('hidden', !it.serial);
+        }
 
+        document.getElementById('detailPdfHeading').textContent = isSub ? 'LOCAL PDF（規約・領収書PDF）' : 'LOCAL MANUAL PDF（オフライン保存）';
+        document.getElementById('detailLinksHeading').textContent = isSub ? 'MANAGEMENT & CANCEL LINKS（管理・解約URL）' : 'WEB LINKS（取説・サポートURL）';
+        document.getElementById('detailSearchBtnText').textContent = isSub ? '管理・解約を検索' : '公式取説を検索';
         document.getElementById('btnSearchOfficialManual').href = buildManualSearchUrl(it);
         renderDetailPdfs(it);
         renderDetailLinks(it);
 
         const elapsed = calcElapsed(it.purchaseDate, it.mfgYear);
         const metas = [];
-        if (it.purchaseDate) metas.push({ k: 'PURCHASED / 購入日', v: `${it.purchaseDate}${elapsed ? ` (${elapsed})` : ''}` });
-        else if (it.mfgYear) metas.push({ k: 'MFG YEAR / 製造年', v: elapsed || `${it.mfgYear}年製` });
-        if (it.warrantyUntil) metas.push({ k: 'WARRANTY / 保証期限', v: wInfo ? wInfo.text : it.warrantyUntil });
-        if (it.store) metas.push({ k: 'STORE / 購入店', v: it.store });
-        if (it.price) metas.push({ k: 'PRICE / 購入価格', v: `¥${Number(it.price).toLocaleString()}` });
-        if (it.accessories) metas.push({ k: 'ACCESSORIES / 付属品・箱', v: it.accessories });
+        if (isSub) {
+          if (it.model) metas.push({ k: 'PLAN / プラン', v: it.model });
+          if (it.paymentMethod) metas.push({ k: 'PAYMENT / 決済手段', v: it.paymentMethod });
+          if (it.purchaseDate) metas.push({ k: 'STARTED / 契約開始日', v: `${it.purchaseDate}${elapsed ? ` (${elapsed})` : ''}` });
+          metas.push({ k: 'CYCLE / 課金周期', v: (BILLING_CYCLES[it.billingCycle] || BILLING_CYCLES.monthly).label });
+        } else {
+          if (it.purchaseDate) metas.push({ k: 'PURCHASED / 購入日', v: `${it.purchaseDate}${elapsed ? ` (${elapsed})` : ''}` });
+          else if (it.mfgYear) metas.push({ k: 'MFG YEAR / 製造年', v: elapsed || `${it.mfgYear}年製` });
+          if (it.warrantyUntil) metas.push({ k: 'WARRANTY / 保証期限', v: wInfo ? wInfo.text : it.warrantyUntil });
+          if (it.store) metas.push({ k: 'STORE / 購入店', v: it.store });
+          if (it.price) metas.push({ k: 'PRICE / 購入価格', v: `¥${Number(it.price).toLocaleString()}` });
+          if (it.accessories) metas.push({ k: 'ACCESSORIES / 付属品・箱', v: it.accessories });
+        }
         metas.push({ k: 'UPDATED', v: it.updatedAt || '—' });
 
         document.getElementById('detailMetaGrid').innerHTML = metas.map(m =>
@@ -1796,7 +2159,11 @@ JSONスキーマ:
             renderCards();
             showToast(`PDFを${files.length}件ローカル保存しました！`);
           } catch (err) {
-            showToast('PDFの保存に失敗しました');
+            if (err && err.message === 'EMPTY_FILE') {
+              showToast('PDFを読み込めませんでした（iCloudのファイルは一度端末にダウンロードしてからお試しください）');
+            } else {
+              showToast('PDFの保存に失敗しました');
+            }
           }
         });
         document.getElementById('detailPdfList').addEventListener('click', e => {
@@ -1813,6 +2180,31 @@ JSONスキーマ:
               showToast('ローカルPDFを削除しました');
             });
           }
+        });
+
+        // PDF Viewer Modal
+        document.getElementById('btnClosePdfViewer').addEventListener('click', closePdfViewerModal);
+        document.getElementById('btnPdfShare').addEventListener('click', async () => {
+          if (!currentViewerPdf) return;
+          try {
+            const file = new File([currentViewerPdf.blob], currentViewerPdf.fileName, { type: 'application/pdf' });
+            await navigator.share({ files: [file], title: currentViewerPdf.label });
+          } catch (e) {
+            if (e && e.name !== 'AbortError') showToast('共有を開けませんでした');
+          }
+        });
+
+        // Detail: Advance subscription renewal
+        document.getElementById('btnAdvanceRenewal').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId);
+          if (!it || it.category !== 'subscription') return;
+          it.nextRenewal = advanceRenewalDate(it.nextRenewal, it.billingCycle);
+          it.updatedAt = todayStr();
+          saveItems();
+          openDetail(it.id);
+          renderCards();
+          if (state.view === 'care') renderCareView();
+          showToast(`次回更新日を ${it.nextRenewal} に進めました`);
         });
 
         // Detail: Inline Links add/edit/delete
