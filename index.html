@@ -857,6 +857,13 @@ JSONスキーマ:
         return null;
       }
 
+      let pdfUrlMap = {};
+
+      function revokePdfUrlMap() {
+        Object.values(pdfUrlMap).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+        pdfUrlMap = {};
+      }
+
       async function loadAllPdfMeta() {
         try {
           const db = await openPdfDb();
@@ -864,15 +871,22 @@ JSONスキーマ:
             const tx = db.transaction(PDF_STORE_NAME, 'readonly');
             const req = tx.objectStore(PDF_STORE_NAME).getAll();
             req.onsuccess = () => {
+              revokePdfUrlMap();
               const map = {};
               let totalCount = 0;
               let totalBytes = 0;
               (req.result || []).forEach(r => {
                 const sz = getRecordByteSize(r);
+                const blob = buildPdfBlob(r);
+                let url = '';
+                if (blob && blob.size > 0) {
+                  url = URL.createObjectURL(blob);
+                  pdfUrlMap[r.id] = url;
+                }
                 if (!map[r.itemId]) map[r.itemId] = [];
                 map[r.itemId].push({
                   id: r.id, itemId: r.itemId, label: r.label,
-                  fileName: r.fileName, size: sz,
+                  fileName: r.fileName, size: sz, url,
                   createdAt: r.createdAt || ''
                 });
                 totalCount++;
@@ -885,6 +899,7 @@ JSONスキーマ:
             req.onerror = () => reject(req.error);
           });
         } catch (e) {
+          revokePdfUrlMap();
           pdfMetaMap = {};
           updatePdfStatsUI(0, 0);
           return {};
@@ -1389,9 +1404,14 @@ JSONスキーマ:
 
           let actionBtn = '';
           if (localPdfs.length) {
-            actionBtn = `<button type="button" data-open-pdf="${esc(localPdfs[0].id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/70 text-emerald-300 text-xs font-bold shrink-0 transition">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>ローカルPDF${localPdfs.length > 1 ? ` (${localPdfs.length})` : ''}
-            </button>`;
+            const firstPdf = localPdfs[0];
+            actionBtn = firstPdf.url
+              ? `<a href="${esc(firstPdf.url)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/70 text-emerald-300 text-xs font-bold shrink-0 transition">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>ローカルPDF${localPdfs.length > 1 ? ` (${localPdfs.length})` : ''}
+                </a>`
+              : `<button type="button" data-open-pdf="${esc(firstPdf.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/70 text-emerald-300 text-xs font-bold shrink-0 transition">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>ローカルPDF${localPdfs.length > 1 ? ` (${localPdfs.length})` : ''}
+                </button>`;
           } else if (mUrl) {
             actionBtn = `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" data-auto-copy-model="${!isSub && it.model ? esc(it.model) : ''}" class="inline-flex items-center gap-1 px-2.5 py-1.5 ${isSub ? 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/60 text-rose-300' : 'bg-tele-cyan/15 hover:bg-tele-cyan/25 border-tele-cyan/60 text-tele-cyan'} border text-xs font-bold shrink-0 transition">
               <i data-lucide="${isSub ? 'external-link' : 'book-open'}" class="w-3.5 h-3.5"></i>${isSub ? '管理・解約' : '取説を開く'}
@@ -1767,15 +1787,25 @@ JSONスキーマ:
         }
         el.innerHTML = list.map(p => `
           <div class="flex items-center justify-between gap-2 bg-tele-surface border border-emerald-500/40 px-2.5 py-2">
-            <button type="button" data-open-pdf="${esc(p.id)}" class="flex-1 min-w-0 text-left flex items-center gap-2 hover:text-emerald-300 transition">
-              <i data-lucide="file-text" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-tele-text truncate">${esc(p.label)}</div>
-                <div class="text-[10px] font-mono text-tele-muted truncate">${esc(p.fileName)} · ${formatBytes(p.size)}</div>
-              </div>
-            </button>
+            ${p.url
+              ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 text-left flex items-center gap-2 hover:text-emerald-300 transition">
+                  <i data-lucide="file-text" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-tele-text truncate">${esc(p.label)}</div>
+                    <div class="text-[10px] font-mono text-tele-muted truncate">${esc(p.fileName)} · ${formatBytes(p.size)}</div>
+                  </div>
+                </a>`
+              : `<button type="button" data-open-pdf="${esc(p.id)}" class="flex-1 min-w-0 text-left flex items-center gap-2 hover:text-emerald-300 transition">
+                  <i data-lucide="file-text" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-tele-text truncate">${esc(p.label)}</div>
+                    <div class="text-[10px] font-mono text-tele-muted truncate">${esc(p.fileName)} · ${formatBytes(p.size)}</div>
+                  </div>
+                </button>`}
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-open-pdf="${esc(p.id)}" class="px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/60 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30">開く</button>
+              ${p.url
+                ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/60 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30">開く</a>`
+                : `<button type="button" data-open-pdf="${esc(p.id)}" class="px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/60 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30">開く</button>`}
               <button type="button" data-del-pdf="${esc(p.id)}" class="p-1 text-tele-muted hover:text-rose-400" title="PDFを削除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
           </div>
