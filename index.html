@@ -69,7 +69,7 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold tracking-wider uppercase truncate">MonoVault</h1>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 border border-tele-border bg-tele-surface text-tele-cyan">v1.0</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 border border-tele-border bg-tele-surface text-tele-cyan">v1.1</span>
           </div>
           <p class="text-[10px] font-mono text-tele-muted uppercase tracking-widest hidden sm:block">Personal Gear &amp; Manual Telemetry</p>
         </div>
@@ -114,12 +114,12 @@
           <div class="text-2xl font-mono font-bold tabular-nums text-tele-text mt-1" id="kpiActive">0</div>
         </div>
         <div class="bg-tele-surface border border-tele-border p-3">
-          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">MANUALS LINKED</div>
-          <div class="text-2xl font-mono font-bold tabular-nums text-tele-cyan mt-1" id="kpiManuals">0</div>
+          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">LOCAL PDFS</div>
+          <div class="text-2xl font-mono font-bold tabular-nums text-emerald-400 mt-1" id="kpiLocalPdfs">0</div>
         </div>
         <div class="bg-tele-surface border border-tele-border p-3">
-          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">UNDER WARRANTY</div>
-          <div class="text-2xl font-mono font-bold tabular-nums text-emerald-400 mt-1" id="kpiWarranty">0</div>
+          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">WEB MANUALS</div>
+          <div class="text-2xl font-mono font-bold tabular-nums text-tele-cyan mt-1" id="kpiManuals">0</div>
         </div>
         <div class="bg-tele-surface border border-tele-border p-3">
           <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">CONSUMABLES</div>
@@ -190,7 +190,7 @@
         <div id="careConsumablesList" class="space-y-2"></div>
       </div>
 
-      <!-- Warranty & Age Monitor -->
+      <!-- Warranty & Logs -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
           <div class="border-b border-tele-border pb-2">
@@ -263,11 +263,14 @@
         </div>
       </div>
 
-      <!-- Backup Export & Seed Restore -->
+      <!-- Local PDF Storage Info & Backup -->
       <div class="bg-tele-surface border border-tele-border p-4 space-y-3">
-        <div class="border-b border-tele-border pb-2">
-          <h2 class="text-sm font-bold text-tele-text">バックアップ保存・初期データ</h2>
-          <p class="text-[11px] text-tele-muted">全アイテムとメンテ履歴・写真を `mono_vault_backup_v1` 形式で書き出します</p>
+        <div class="border-b border-tele-border pb-2 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-tele-text">バックアップ保存・ローカルPDF容量</h2>
+            <p class="text-[11px] text-tele-muted">アイテムデータ（JSON）の書き出しと、IndexedDBに保存した取説PDFの容量確認</p>
+          </div>
+          <span id="pdfStorageStats" class="font-mono text-xs text-emerald-400 font-bold">PDF 0件 (0 MB)</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnExportBackup" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 bg-tele-panel hover:bg-tele-border border border-tele-border text-tele-text text-xs font-bold transition">
@@ -277,6 +280,9 @@
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Keep所有家電リスト(6件)を補完追加
           </button>
         </div>
+        <p class="text-[11px] text-tele-muted leading-relaxed">
+          ※ ローカル保存したPDFファイルはこの端末のブラウザ（IndexedDB）に保存されるためJSONバックアップには含まれません。原本PDFはGoogle DriveやMac等にも残しておくと機種変更時も安心です。
+        </p>
       </div>
     </section>
   </main>
@@ -385,11 +391,11 @@
         <div class="bg-tele-bg border border-tele-border p-3 space-y-2.5">
           <div class="text-[11px] font-mono text-tele-cyan uppercase">MANUAL &amp; SUPPORT LINKS</div>
           <div>
-            <label for="fieldManualUrl" class="block text-[11px] font-mono text-tele-muted mb-1">取扱説明書 URL（公式PDF / 取説ページ）</label>
+            <label for="fieldManualUrl" class="block text-[11px] font-mono text-tele-muted mb-1">メイン取扱説明書 URL（複数リンクやPDF保存は詳細画面からでも追加可）</label>
             <input id="fieldManualUrl" type="url" placeholder="https://..." class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text font-mono text-xs focus:outline-none focus:border-tele-cyan" />
           </div>
           <div>
-            <label for="fieldSupportUrl" class="block text-[11px] font-mono text-tele-muted mb-1">サポート / 商品ページ / 消耗品購入 URL（任意）</label>
+            <label for="fieldSupportUrl" class="block text-[11px] font-mono text-tele-muted mb-1">サポート / 商品ページ URL（任意）</label>
             <input id="fieldSupportUrl" type="url" placeholder="https://..." class="w-full px-2.5 py-2 bg-tele-surface border border-tele-border text-tele-text font-mono text-xs focus:outline-none focus:border-tele-cyan" />
           </div>
         </div>
@@ -456,27 +462,74 @@
           <img id="detailPhoto" alt="アイテム写真" class="w-full max-h-56 object-cover border border-tele-border" />
         </div>
 
-        <!-- Quick Action Strip: Manual / Support / Model Copy -->
-        <div class="space-y-2">
-          <div id="detailLinksBar" class="flex flex-wrap gap-2"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[10px] font-mono text-tele-muted">MODEL / 型番</div>
-                <div id="detailModelText" class="text-sm font-mono font-bold text-amber-400 truncate">—</div>
-              </div>
-              <button id="btnDetailCopyModel" type="button" class="px-2.5 py-1.5 border border-tele-border bg-tele-surface hover:bg-tele-panel text-xs font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
+        <!-- Model & Serial Copy Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-mono text-tele-muted">MODEL / 型番</div>
+              <div id="detailModelText" class="text-sm font-mono font-bold text-amber-400 truncate">—</div>
+            </div>
+            <button id="btnDetailCopyModel" type="button" class="px-2.5 py-1.5 border border-tele-border bg-tele-surface hover:bg-tele-panel text-xs font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
+            </button>
+          </div>
+          <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-mono text-tele-muted">SERIAL / 製造番号</div>
+              <div id="detailSerialText" class="text-sm font-mono font-bold text-tele-text truncate">—</div>
+            </div>
+            <button id="btnDetailCopySerial" type="button" class="px-2.5 py-1.5 border border-tele-border bg-tele-surface hover:bg-tele-panel text-xs font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
+            </button>
+          </div>
+        </div>
+
+        <!-- Local PDFs (Offline IndexedDB) -->
+        <div class="bg-tele-bg border border-emerald-500/40 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-mono text-emerald-400 uppercase">LOCAL MANUAL PDF（オフライン保存）</div>
+              <p class="text-[11px] text-tele-muted">一度保存すればネット不要・リンク切れなしで即開けます</p>
+            </div>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-[#0b0e13] text-xs font-bold cursor-pointer shrink-0 transition">
+              <i data-lucide="file-plus" class="w-3.5 h-3.5"></i>PDF保存
+              <input id="detailPdfInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="detailPdfList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Web Manual & Support Links (Inline Edit + Multi-Link) -->
+        <div class="bg-tele-bg border border-tele-cyan/40 p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[10px] font-mono text-tele-cyan uppercase">WEB LINKS（取説・サポートURL）</div>
+            <div class="flex items-center gap-1.5">
+              <a id="btnSearchOfficialManual" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 border border-tele-border bg-tele-surface hover:bg-tele-panel text-[11px] text-tele-muted hover:text-white">
+                <i data-lucide="search" class="w-3 h-3"></i>公式取説を検索
+              </a>
+              <button id="btnToggleAddLink" type="button" class="inline-flex items-center gap-1 px-2 py-1 border border-tele-cyan/60 bg-tele-cyan/15 text-tele-cyan hover:bg-tele-cyan/25 text-[11px] font-bold">
+                <i data-lucide="plus" class="w-3 h-3"></i>リンク追加
               </button>
             </div>
-            <div class="bg-tele-bg border border-tele-border p-2.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[10px] font-mono text-tele-muted">SERIAL / 製造番号</div>
-                <div id="detailSerialText" class="text-sm font-mono font-bold text-tele-text truncate">—</div>
+          </div>
+
+          <div id="detailLinksList" class="space-y-1.5"></div>
+
+          <!-- Inline Add / Edit Link Form -->
+          <div id="inlineLinkForm" class="hidden border border-tele-cyan/60 bg-tele-surface p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="inlineLinkFormTitle" class="text-[11px] font-mono text-tele-cyan font-bold">リンクを追加</span>
+              <button id="btnCancelInlineLink" type="button" class="text-xs text-tele-muted hover:text-white">&times;</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              <input id="inlineLinkLabel" type="text" placeholder="ラベル（例：取扱説明書 / 料理集）" class="sm:col-span-1 px-2.5 py-1.5 bg-tele-bg border border-tele-border text-tele-text text-xs" />
+              <div class="sm:col-span-2 flex gap-1">
+                <input id="inlineLinkUrl" type="url" placeholder="https://..." class="flex-1 px-2.5 py-1.5 bg-tele-bg border border-tele-border text-tele-text font-mono text-xs" />
+                <button id="btnPasteInlineUrl" type="button" class="px-2 py-1.5 border border-tele-border bg-tele-panel hover:bg-tele-border text-[11px] text-tele-text shrink-0" title="クリップボードから貼付">貼付</button>
               </div>
-              <button id="btnDetailCopySerial" type="button" class="px-2.5 py-1.5 border border-tele-border bg-tele-surface hover:bg-tele-panel text-xs font-bold text-tele-text shrink-0 inline-flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
-              </button>
+            </div>
+            <div class="flex justify-end gap-1.5">
+              <button id="btnSaveInlineLink" type="button" class="px-3 py-1.5 bg-tele-cyan text-[#0b0e13] text-xs font-bold">保存</button>
             </div>
           </div>
         </div>
@@ -556,6 +609,8 @@
   <script>
     (function () {
       const STORAGE_KEY = 'mono_vault_items_v1';
+      const PDF_DB_NAME = 'mono_vault_pdfs_v1';
+      const PDF_STORE_NAME = 'pdfs';
 
       const CATEGORIES = {
         appliance: { id: 'appliance', label: '家電', short: '家電', color: '#f59e0b', badge: 'border-amber-500/60 text-amber-300 bg-amber-500/10' },
@@ -573,151 +628,55 @@
         disposed: { label: '手放し済', badge: 'border-tele-border text-tele-muted bg-tele-bg' }
       };
 
-      // Initial seed imported from Google Keep "所有家電リスト"
       const KEEP_SEED_ITEMS = [
         {
           id: 'keep-daikin-mck705ay-t',
-          category: 'appliance',
-          name: '加湿空気清浄機',
-          maker: 'DAIKIN',
-          model: 'MCK705AY-T',
-          serial: '',
-          location: 'リビング・空調',
-          status: 'active',
-          mfgYear: '2025',
-          purchaseDate: '',
-          warrantyUntil: '',
-          store: '',
-          price: '',
-          manualUrl: 'https://www.daikincc.com/',
-          supportUrl: '',
+          category: 'appliance', name: '加湿空気清浄機', maker: 'DAIKIN', model: 'MCK705AY-T', serial: '',
+          location: 'リビング・空調', status: 'active', mfgYear: '2025', purchaseDate: '', warrantyUntil: '',
+          store: '', price: '',
+          links: [{ id: 'lnk-1', label: '取扱説明書', url: 'https://www.daikincc.com/' }],
           consumables: ['交換用集塵フィルター：KAFP102A4（10年目安）'],
-          accessories: '',
-          notes: '2025年製',
-          photo: '',
-          pinned: false,
-          logs: [],
-          updatedAt: '2026-12-06'
+          accessories: '', notes: '2025年製', photo: '', pinned: false, logs: [], updatedAt: '2026-12-06'
         },
         {
           id: 'keep-zojirushi-ck-dc10am',
-          category: 'appliance',
-          name: '電気ケトル',
-          maker: '象印(ZOJIRUSHI)',
-          model: 'CK-DC10AM',
-          serial: '755081',
-          location: 'キッチン',
-          status: 'active',
-          mfgYear: '2025',
-          purchaseDate: '',
-          warrantyUntil: '',
-          store: '',
-          price: '',
-          manualUrl: 'https://www.zojirushi.co.jp/toiawase/manual/',
-          supportUrl: '',
-          consumables: [],
-          accessories: '',
-          notes: '容量1.0L、ソフトブラック、2025年製',
-          photo: '',
-          pinned: false,
-          logs: [],
-          updatedAt: '2026-12-06'
+          category: 'appliance', name: '電気ケトル', maker: '象印(ZOJIRUSHI)', model: 'CK-DC10AM', serial: '755081',
+          location: 'キッチン', status: 'active', mfgYear: '2025', purchaseDate: '', warrantyUntil: '',
+          store: '', price: '',
+          links: [{ id: 'lnk-2', label: '取扱説明書', url: 'https://www.zojirushi.co.jp/toiawase/manual/' }],
+          consumables: [], accessories: '', notes: '容量1.0L、ソフトブラック、2025年製', photo: '', pinned: false, logs: [], updatedAt: '2026-12-06'
         },
         {
           id: 'keep-zojirushi-np-na10',
-          category: 'appliance',
-          name: '炊飯器',
-          maker: '象印(ZOJIRUSHI)',
-          model: 'NP-NA10',
-          serial: '1300327',
-          location: 'キッチン',
-          status: 'active',
-          mfgYear: '',
-          purchaseDate: '',
-          warrantyUntil: '',
-          store: '',
-          price: '',
-          manualUrl: 'https://www.zojirushi.co.jp/toiawase/manual/',
-          supportUrl: '',
-          consumables: [],
-          accessories: '',
-          notes: '圧力IH炊飯ジャー',
-          photo: '',
-          pinned: false,
-          logs: [],
-          updatedAt: '2026-12-06'
+          category: 'appliance', name: '炊飯器', maker: '象印(ZOJIRUSHI)', model: 'NP-NA10', serial: '1300327',
+          location: 'キッチン', status: 'active', mfgYear: '', purchaseDate: '', warrantyUntil: '',
+          store: '', price: '',
+          links: [{ id: 'lnk-3', label: '取扱説明書', url: 'https://www.zojirushi.co.jp/toiawase/manual/' }],
+          consumables: [], accessories: '', notes: '圧力IH炊飯ジャー', photo: '', pinned: false, logs: [], updatedAt: '2026-12-06'
         },
         {
           id: 'keep-sharp-ax-ca400',
-          category: 'appliance',
-          name: 'ウォーターオーブン（ヘルシオ）',
-          maker: 'SHARP',
-          model: 'AX-CA400',
-          serial: '',
-          location: 'キッチン',
-          status: 'active',
-          mfgYear: '',
-          purchaseDate: '',
-          warrantyUntil: '',
-          store: '',
-          price: '',
-          manualUrl: 'https://jp.sharp/support/healsio/',
-          supportUrl: '',
-          consumables: [],
-          accessories: '',
-          notes: 'レッド系',
-          photo: '',
-          pinned: false,
-          logs: [],
-          updatedAt: '2026-12-06'
+          category: 'appliance', name: 'ウォーターオーブン（ヘルシオ）', maker: 'SHARP', model: 'AX-CA400', serial: '',
+          location: 'キッチン', status: 'active', mfgYear: '', purchaseDate: '', warrantyUntil: '',
+          store: '', price: '',
+          links: [{ id: 'lnk-4', label: '取扱説明書', url: 'https://jp.sharp/support/healsio/' }],
+          consumables: [], accessories: '', notes: 'レッド系', photo: '', pinned: false, logs: [], updatedAt: '2026-12-06'
         },
         {
           id: 'keep-sharp-es-tx8e',
-          category: 'appliance',
-          name: 'タテ型洗濯乾燥機',
-          maker: 'SHARP',
-          model: 'ES-TX8E',
-          serial: '',
-          location: '洗面所・ランドリー',
-          status: 'active',
-          mfgYear: '',
-          purchaseDate: '',
-          warrantyUntil: '',
-          store: '',
-          price: '',
-          manualUrl: 'https://jp.sharp/support/washer/',
-          supportUrl: '',
-          consumables: [],
-          accessories: '',
-          notes: '洗濯8kg / 乾燥4.5kg',
-          photo: '',
-          pinned: false,
-          logs: [],
-          updatedAt: '2026-12-06'
+          category: 'appliance', name: 'タテ型洗濯乾燥機', maker: 'SHARP', model: 'ES-TX8E', serial: '',
+          location: '洗面所・ランドリー', status: 'active', mfgYear: '', purchaseDate: '', warrantyUntil: '',
+          store: '', price: '',
+          links: [{ id: 'lnk-5', label: '取扱説明書', url: 'https://jp.sharp/support/washer/' }],
+          consumables: [], accessories: '', notes: '洗濯8kg / 乾燥4.5kg', photo: '', pinned: false, logs: [], updatedAt: '2026-12-06'
         },
         {
           id: 'keep-toshiba-40v30',
-          category: 'av',
-          name: '液晶カラーテレビ',
-          maker: 'TOSHIBA（REGZA）',
-          model: '40V30',
-          serial: '65R19982',
-          location: 'リビング・空調',
-          status: 'active',
-          mfgYear: '',
-          purchaseDate: '',
-          warrantyUntil: '',
-          store: '',
-          price: '',
-          manualUrl: 'https://www.regza.com/support/manual/',
-          supportUrl: '',
-          consumables: [],
-          accessories: '',
-          notes: '40V型、年間消費電力量 52kWh/年',
-          photo: '',
-          pinned: false,
-          logs: [],
-          updatedAt: '2026-12-06'
+          category: 'av', name: '液晶カラーテレビ', maker: 'TOSHIBA（REGZA）', model: '40V30', serial: '65R19982',
+          location: 'リビング・空調', status: 'active', mfgYear: '', purchaseDate: '', warrantyUntil: '',
+          store: '', price: '',
+          links: [{ id: 'lnk-6', label: '取扱説明書', url: 'https://www.regza.com/support/manual/' }],
+          consumables: [], accessories: '', notes: '40V型、年間消費電力量 52kWh/年', photo: '', pinned: false, logs: [], updatedAt: '2026-12-06'
         }
       ];
 
@@ -746,12 +705,160 @@ JSONスキーマ:
   "warrantyUntil": "YYYY-MM-DD",
   "store": "購入店舗",
   "price": "",
-  "manualUrl": "公式取扱説明書URL",
-  "supportUrl": "公式サポートURL（任意）",
+  "links": [
+    { "label": "取扱説明書", "url": "公式取扱説明書URL" }
+  ],
   "consumables": ["交換用フィルター：型番（目安）"],
   "accessories": "付属品・外箱メモ",
   "notes": "カラー・主な仕様・備考"
 }`;
+
+      // ==================== INDEXEDDB PDF STORE ====================
+      let pdfDbPromise = null;
+      let pdfMetaMap = {}; // itemId -> [{ id, itemId, label, fileName, size, createdAt }]
+      let activeObjectUrls = [];
+
+      function openPdfDb() {
+        if (pdfDbPromise) return pdfDbPromise;
+        pdfDbPromise = new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) { reject(new Error('IndexedDB unavailable')); return; }
+          const req = indexedDB.open(PDF_DB_NAME, 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(PDF_STORE_NAME)) {
+              const store = db.createObjectStore(PDF_STORE_NAME, { keyPath: 'id' });
+              store.createIndex('itemId', 'itemId', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return pdfDbPromise;
+      }
+
+      async function loadAllPdfMeta() {
+        try {
+          const db = await openPdfDb();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(PDF_STORE_NAME, 'readonly');
+            const req = tx.objectStore(PDF_STORE_NAME).getAll();
+            req.onsuccess = () => {
+              const map = {};
+              let totalCount = 0;
+              let totalBytes = 0;
+              (req.result || []).forEach(r => {
+                if (!map[r.itemId]) map[r.itemId] = [];
+                map[r.itemId].push({
+                  id: r.id, itemId: r.itemId, label: r.label,
+                  fileName: r.fileName, size: r.size || (r.blob ? r.blob.size : 0),
+                  createdAt: r.createdAt || ''
+                });
+                totalCount++;
+                totalBytes += (r.size || (r.blob ? r.blob.size : 0));
+              });
+              pdfMetaMap = map;
+              updatePdfStatsUI(totalCount, totalBytes);
+              resolve(map);
+            };
+            req.onerror = () => reject(req.error);
+          });
+        } catch (e) {
+          pdfMetaMap = {};
+          updatePdfStatsUI(0, 0);
+          return {};
+        }
+      }
+
+      async function savePdfRecord(itemId, file) {
+        const db = await openPdfDb();
+        const label = file.name.replace(/\.pdf$/i, '') || '取扱説明書';
+        const rec = {
+          id: 'pdf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          itemId,
+          label,
+          fileName: file.name,
+          size: file.size,
+          mimeType: file.type || 'application/pdf',
+          blob: file,
+          createdAt: todayStr()
+        };
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+          tx.objectStore(PDF_STORE_NAME).put(rec);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        await loadAllPdfMeta();
+        return rec;
+      }
+
+      async function getPdfRecord(pdfId) {
+        const db = await openPdfDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(PDF_STORE_NAME, 'readonly');
+          const req = tx.objectStore(PDF_STORE_NAME).get(pdfId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deletePdfRecord(pdfId) {
+        const db = await openPdfDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+          tx.objectStore(PDF_STORE_NAME).delete(pdfId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        await loadAllPdfMeta();
+      }
+
+      async function deletePdfsForItem(itemId) {
+        const list = pdfMetaMap[itemId] || [];
+        if (!list.length) return;
+        const db = await openPdfDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(PDF_STORE_NAME);
+          list.forEach(p => store.delete(p.id));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        await loadAllPdfMeta();
+      }
+
+      async function openLocalPdf(pdfId) {
+        try {
+          const rec = await getPdfRecord(pdfId);
+          if (!rec || !rec.blob) { showToast('PDFが見つかりませんでした'); return; }
+          const blob = rec.blob instanceof Blob ? rec.blob : new Blob([rec.blob], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          activeObjectUrls.push(url);
+          const win = window.open(url, '_blank');
+          if (!win) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }
+        } catch (e) {
+          showToast('PDFを開けませんでした');
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function updatePdfStatsUI(count, bytes) {
+        const el = document.getElementById('pdfStorageStats');
+        if (el) el.textContent = `PDF ${count}件 (${formatBytes(bytes)})`;
+      }
 
       // State
       let items = [];
@@ -762,13 +869,14 @@ JSONスキーマ:
         location: 'all',
         status: 'active_all',
         sort: 'pinned_updated',
-        extraFilter: null, // { type: 'location'|'maker', value: string, label: string }
+        extraFilter: null,
         groupTab: 'location',
         renamingGroup: null,
         editorCategory: 'appliance',
         editorPhoto: '',
         editingId: null,
-        detailId: null
+        detailId: null,
+        editingLinkId: null
       };
       let confirmCallback = null;
       let toastTimer = null;
@@ -790,9 +898,7 @@ JSONスキーマ:
         if (!val) { showToast('コピーする値がありません'); return; }
         const fallback = () => {
           const ta = document.createElement('textarea');
-          ta.value = val;
-          document.body.appendChild(ta);
-          ta.select();
+          ta.value = val; document.body.appendChild(ta); ta.select();
           try { document.execCommand('copy'); showToast(`${label || 'テキスト'}「${val}」をコピーしました`); }
           catch (e) { showToast('コピーに失敗しました'); }
           ta.remove();
@@ -801,9 +907,7 @@ JSONスキーマ:
           navigator.clipboard.writeText(val)
             .then(() => showToast(`${label || 'テキスト'}「${val}」をコピーしました`))
             .catch(fallback);
-        } else {
-          fallback();
-        }
+        } else fallback();
       }
       function showToast(msg) {
         const el = document.getElementById('toast');
@@ -811,6 +915,32 @@ JSONスキーマ:
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function normalizeLinks(raw) {
+        const out = [];
+        if (Array.isArray(raw.links)) {
+          raw.links.forEach((l, idx) => {
+            if (!l || !l.url) return;
+            const u = String(l.url).trim();
+            if (!u) return;
+            out.push({
+              id: l.id || ('lnk-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5)),
+              label: String(l.label || '取扱説明書').trim(),
+              url: u
+            });
+          });
+        }
+        // Migrate legacy v1.0 manualUrl / supportUrl if links is empty
+        if (!out.length) {
+          if (raw.manualUrl && String(raw.manualUrl).trim()) {
+            out.push({ id: 'lnk-m-' + Math.random().toString(36).slice(2, 7), label: '取扱説明書', url: String(raw.manualUrl).trim() });
+          }
+          if (raw.supportUrl && String(raw.supportUrl).trim()) {
+            out.push({ id: 'lnk-s-' + Math.random().toString(36).slice(2, 7), label: 'サポート・商品', url: String(raw.supportUrl).trim() });
+          }
+        }
+        return out;
       }
 
       function normalizeItem(raw) {
@@ -829,6 +959,7 @@ JSONスキーマ:
               text: String(l.text).trim()
             }))
           : [];
+        const links = normalizeLinks(raw);
         return {
           id: raw.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           category: cat,
@@ -843,8 +974,9 @@ JSONスキーマ:
           warrantyUntil: String(raw.warrantyUntil || '').trim(),
           store: String(raw.store || '').trim(),
           price: raw.price != null ? String(raw.price).trim() : '',
-          manualUrl: String(raw.manualUrl || '').trim(),
-          supportUrl: String(raw.supportUrl || '').trim(),
+          links,
+          manualUrl: links[0] ? links[0].url : '',
+          supportUrl: links[1] ? links[1].url : '',
           consumables,
           accessories: String(raw.accessories || '').trim(),
           notes: String(raw.notes || '').trim(),
@@ -871,7 +1003,6 @@ JSONスキーマ:
         catch (e) { showToast('保存容量が上限に近いです（写真を減らすと改善します）'); }
       }
 
-      // Date & Age helpers
       function calcElapsed(purchaseDate, mfgYear) {
         const now = new Date();
         if (purchaseDate && /^\d{4}-\d{2}-\d{2}$/.test(purchaseDate)) {
@@ -905,10 +1036,14 @@ JSONスキーマ:
         return { active: true, soon: false, days, text: `保証中 (${warrantyUntil})`, badge: 'border-emerald-500/60 text-emerald-300 bg-emerald-500/10' };
       }
 
-      // Extract model-like token from consumable line for quick copy
       function extractConsumableCode(line) {
         const m = String(line).match(/[A-Z0-9][A-Z0-9\-_]{3,}/);
         return m ? m[0] : String(line).trim();
+      }
+
+      function buildManualSearchUrl(it) {
+        const q = [it.maker, it.model || it.name, '取扱説明書'].filter(Boolean).join(' ');
+        return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
       }
 
       // Navigation
@@ -931,13 +1066,13 @@ JSONスキーマ:
       // KPIs & Inventory View
       function updateKPIs() {
         const activeItems = items.filter(i => i.status === 'active' || i.status === 'stored');
-        const manuals = items.filter(i => safeUrl(i.manualUrl)).length;
-        const warranty = items.filter(i => { const w = getWarrantyInfo(i.warrantyUntil); return w && w.active; }).length;
+        const localPdfCount = Object.values(pdfMetaMap).reduce((s, arr) => s + arr.length, 0);
+        const manuals = items.filter(i => (i.links || []).some(l => safeUrl(l.url))).length;
         const consumables = items.filter(i => i.consumables.length > 0).length;
 
         document.getElementById('kpiActive').textContent = activeItems.length;
+        document.getElementById('kpiLocalPdfs').textContent = localPdfCount;
         document.getElementById('kpiManuals').textContent = manuals;
-        document.getElementById('kpiWarranty').textContent = warranty;
         document.getElementById('kpiConsumables').textContent = consumables;
       }
 
@@ -967,7 +1102,7 @@ JSONスキーマ:
           if (state.catTab === 'pinned' && !it.pinned) return false;
           if (CATEGORIES[state.catTab] && it.category !== state.catTab) return false;
           if (state.location !== 'all' && it.location !== state.location) return false;
-          if (state.status === 'active_all' && (it.status === 'disposed')) return false;
+          if (state.status === 'active_all' && it.status === 'disposed') return false;
           if (STATUS_MAP[state.status] && it.status !== state.status) return false;
           if (state.extraFilter) {
             if (state.extraFilter.type === 'location' && it.location !== state.extraFilter.value) return false;
@@ -1011,19 +1146,36 @@ JSONスキーマ:
         grid.innerHTML = list.map(it => {
           const cat = CATEGORIES[it.category] || CATEGORIES.appliance;
           const st = STATUS_MAP[it.status] || STATUS_MAP.active;
-          const mUrl = safeUrl(it.manualUrl);
+          const localPdfs = pdfMetaMap[it.id] || [];
+          const primaryLink = (it.links || []).find(l => safeUrl(l.url));
+          const mUrl = primaryLink ? safeUrl(primaryLink.url) : '';
           const elapsed = calcElapsed(it.purchaseDate, it.mfgYear);
           const wInfo = getWarrantyInfo(it.warrantyUntil);
+
+          let actionBtn = '';
+          if (localPdfs.length) {
+            actionBtn = `<button type="button" data-open-pdf="${esc(localPdfs[0].id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/70 text-emerald-300 text-xs font-bold shrink-0 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>ローカルPDF${localPdfs.length > 1 ? ` (${localPdfs.length})` : ''}
+            </button>`;
+          } else if (mUrl) {
+            actionBtn = `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-tele-cyan/15 hover:bg-tele-cyan/25 border border-tele-cyan/60 text-tele-cyan text-xs font-bold shrink-0 transition">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>取説を開く
+            </a>`;
+          } else {
+            actionBtn = `<a href="${esc(buildManualSearchUrl(it))}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2 py-1.5 bg-tele-bg hover:bg-tele-panel border border-tele-border text-tele-muted text-[11px] font-semibold shrink-0 transition">
+              <i data-lucide="search" class="w-3 h-3"></i>取説を検索
+            </a>`;
+          }
 
           return `<article data-item-id="${esc(it.id)}" class="item-card cursor-pointer bg-tele-surface border border-tele-border hover:border-amber-500/60 transition flex flex-col">
             <div class="h-1 w-full" style="background:${cat.color}"></div>
             <div class="p-3.5 space-y-2.5 flex-1 flex flex-col">
-              <!-- Top row -->
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex flex-wrap gap-1 mb-1">
                     <span class="px-1.5 py-0.5 text-[10px] font-bold border ${cat.badge}">${cat.short}</span>
                     ${it.location ? `<span class="px-1.5 py-0.5 text-[10px] bg-tele-bg border border-tele-border text-tele-muted">${esc(it.location)}</span>` : ''}
+                    ${localPdfs.length ? `<span class="px-1.5 py-0.5 text-[10px] font-mono border border-emerald-500/50 text-emerald-300 bg-emerald-500/10">OFFLINE PDF</span>` : ''}
                     ${it.status !== 'active' ? `<span class="px-1.5 py-0.5 text-[10px] border ${st.badge}">${st.label}</span>` : ''}
                     ${wInfo && wInfo.active ? `<span class="px-1.5 py-0.5 text-[10px] font-mono border ${wInfo.badge}">${esc(wInfo.text)}</span>` : ''}
                   </div>
@@ -1035,7 +1187,7 @@ JSONスキーマ:
                 </button>
               </div>
 
-              <!-- Model Number Strip with 1-tap copy -->
+              <!-- Model Number Strip -->
               <div class="bg-tele-bg border border-tele-border px-2.5 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-[9px] font-mono text-tele-muted uppercase">MODEL / 型番</div>
@@ -1048,23 +1200,18 @@ JSONスキーマ:
 
               ${it.photo ? `<img src="${it.photo}" alt="${esc(it.name)}" class="w-full h-28 object-cover border border-tele-border" />` : ''}
 
-              <!-- Consumables preview -->
               ${it.consumables.length ? `<div class="bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px] text-amber-200 flex items-center gap-1.5">
                 <i data-lucide="package" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
                 <span class="truncate">${esc(it.consumables[0])}${it.consumables.length > 1 ? ` 他${it.consumables.length - 1}件` : ''}</span>
               </div>` : ''}
 
-              <!-- Notes snippet -->
               ${it.notes ? `<p class="text-xs text-tele-muted line-clamp-2 leading-relaxed">${esc(it.notes)}</p>` : ''}
 
-              <!-- Footer: Date/Age + Manual Button -->
               <div class="mt-auto pt-2.5 border-t border-tele-border flex items-center justify-between gap-2">
                 <div class="text-[11px] font-mono text-tele-muted truncate">
                   ${it.purchaseDate ? `購入 ${esc(it.purchaseDate)}${elapsed ? ` (${elapsed})` : ''}` : (elapsed || (it.serial ? `S/N: ${esc(it.serial)}` : '詳細を開く'))}
                 </div>
-                ${mUrl ? `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-tele-cyan/15 hover:bg-tele-cyan/25 border border-tele-cyan/60 text-tele-cyan text-xs font-bold shrink-0 transition">
-                  <i data-lucide="book-open" class="w-3.5 h-3.5"></i>取説を開く
-                </a>` : `<span class="text-[10px] font-mono text-tele-border">取説未登録</span>`}
+                ${actionBtn}
               </div>
             </div>
           </article>`;
@@ -1072,9 +1219,8 @@ JSONスキーマ:
         lucide.createIcons();
       }
 
-      // ==================== CARE VIEW (CONSUMABLES / WARRANTY / LOGS) ====================
+      // ==================== CARE VIEW ====================
       function renderCareView() {
-        // Consumables
         const consItems = items.filter(i => i.consumables.length > 0 && i.status !== 'disposed');
         document.getElementById('careConsumablesCount').textContent = `${consItems.length}アイテム`;
         const consEl = document.getElementById('careConsumablesList');
@@ -1102,7 +1248,6 @@ JSONスキーマ:
           `).join('');
         }
 
-        // Warranty Tracker
         const wItems = items
           .map(it => ({ it, w: getWarrantyInfo(it.warrantyUntil) }))
           .filter(x => x.w && x.it.status !== 'disposed')
@@ -1118,7 +1263,6 @@ JSONスキーマ:
           </div>
         `).join('') : '<p class="text-xs text-tele-muted">保証期限が登録されたアイテムはまだありません。編集画面から設定できます。</p>';
 
-        // Recent Maintenance Logs
         const allLogs = [];
         items.forEach(it => {
           (it.logs || []).forEach(l => allLogs.push({ itemId: it.id, itemName: it.name, model: it.model, date: l.date, text: l.text }));
@@ -1136,7 +1280,7 @@ JSONスキーマ:
         `).join('') : '<p class="text-xs text-tele-muted">メンテナンス履歴はまだありません。各アイテムの詳細画面から追記できます。</p>';
       }
 
-      // ==================== GROUPS VIEW (LOCATION / MAKER) ====================
+      // ==================== GROUPS VIEW ====================
       function renderGroupsView() {
         document.querySelectorAll('.group-tab-btn').forEach(b => {
           const act = b.dataset.groupTab === state.groupTab;
@@ -1200,8 +1344,8 @@ JSONスキーマ:
         document.getElementById('fieldWarrantyUntil').value = (it && it.warrantyUntil) || '';
         document.getElementById('fieldStore').value = (it && it.store) || '';
         document.getElementById('fieldPrice').value = (it && it.price) || '';
-        document.getElementById('fieldManualUrl').value = (it && it.manualUrl) || '';
-        document.getElementById('fieldSupportUrl').value = (it && it.supportUrl) || '';
+        document.getElementById('fieldManualUrl').value = (it && it.links && it.links[0]) ? it.links[0].url : '';
+        document.getElementById('fieldSupportUrl').value = (it && it.links && it.links[1]) ? it.links[1].url : '';
         document.getElementById('fieldConsumables').value = (it && it.consumables) ? it.consumables.join('\n') : '';
         document.getElementById('fieldAccessories').value = (it && it.accessories) || '';
         document.getElementById('fieldNotes').value = (it && it.notes) || '';
@@ -1231,6 +1375,16 @@ JSONスキーマ:
         const name = document.getElementById('fieldName').value.trim();
         if (!name) { showToast('製品名を入力してください'); return; }
         const existing = state.editingId ? items.find(x => x.id === state.editingId) : null;
+        const mUrl = document.getElementById('fieldManualUrl').value.trim();
+        const sUrl = document.getElementById('fieldSupportUrl').value.trim();
+
+        // Preserve any 3rd+ links already saved on the item
+        const extraLinks = existing && existing.links && existing.links.length > 2 ? existing.links.slice(2) : [];
+        const links = [];
+        if (mUrl) links.push({ id: (existing && existing.links[0] && existing.links[0].id) || ('lnk-' + Date.now() + '-0'), label: (existing && existing.links[0] && existing.links[0].label) || '取扱説明書', url: mUrl });
+        if (sUrl) links.push({ id: (existing && existing.links[1] && existing.links[1].id) || ('lnk-' + Date.now() + '-1'), label: (existing && existing.links[1] && existing.links[1].label) || 'サポート・商品', url: sUrl });
+        links.push(...extraLinks);
+
         const rec = normalizeItem({
           id: state.editingId || undefined,
           category: state.editorCategory,
@@ -1245,8 +1399,7 @@ JSONスキーマ:
           warrantyUntil: document.getElementById('fieldWarrantyUntil').value,
           store: document.getElementById('fieldStore').value.trim(),
           price: document.getElementById('fieldPrice').value.trim(),
-          manualUrl: document.getElementById('fieldManualUrl').value.trim(),
-          supportUrl: document.getElementById('fieldSupportUrl').value.trim(),
+          links,
           consumables: document.getElementById('fieldConsumables').value,
           accessories: document.getElementById('fieldAccessories').value.trim(),
           notes: document.getElementById('fieldNotes').value.trim(),
@@ -1271,10 +1424,78 @@ JSONスキーマ:
       }
 
       // ==================== DETAIL MODAL ====================
+      function renderDetailPdfs(it) {
+        const list = pdfMetaMap[it.id] || [];
+        const el = document.getElementById('detailPdfList');
+        if (!list.length) {
+          el.innerHTML = '<p class="text-[11px] text-tele-muted">保存済みPDFはありません。右上の「PDF保存」からダウンロード済みの取説PDFを登録できます。</p>';
+          return;
+        }
+        el.innerHTML = list.map(p => `
+          <div class="flex items-center justify-between gap-2 bg-tele-surface border border-emerald-500/40 px-2.5 py-2">
+            <button type="button" data-open-pdf="${esc(p.id)}" class="flex-1 min-w-0 text-left flex items-center gap-2 hover:text-emerald-300 transition">
+              <i data-lucide="file-text" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-tele-text truncate">${esc(p.label)}</div>
+                <div class="text-[10px] font-mono text-tele-muted truncate">${esc(p.fileName)} · ${formatBytes(p.size)}</div>
+              </div>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-open-pdf="${esc(p.id)}" class="px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/60 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30">開く</button>
+              <button type="button" data-del-pdf="${esc(p.id)}" class="p-1 text-tele-muted hover:text-rose-400" title="PDFを削除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      }
+
+      function renderDetailLinks(it) {
+        const list = it.links || [];
+        const el = document.getElementById('detailLinksList');
+        if (!list.length) {
+          el.innerHTML = '<p class="text-[11px] text-tele-muted">Webリンクはまだ登録されていません。「リンク追加」から登録できます。</p>';
+          return;
+        }
+        el.innerHTML = list.map(l => {
+          const u = safeUrl(l.url);
+          return `<div class="flex items-center justify-between gap-2 bg-tele-surface border border-tele-border px-2.5 py-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-tele-text truncate">${esc(l.label || 'リンク')}</div>
+              <div class="text-[10px] font-mono text-tele-muted truncate">${esc(l.url)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-tele-cyan/20 border border-tele-cyan/60 text-tele-cyan text-[11px] font-bold hover:bg-tele-cyan/30">開く</a>` : ''}
+              <button type="button" data-edit-link="${esc(l.id)}" class="p-1.5 border border-tele-border text-tele-muted hover:text-white" title="URLを編集"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+              <button type="button" data-del-link="${esc(l.id)}" class="p-1.5 text-tele-muted hover:text-rose-400" title="リンクを削除"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      function openInlineLinkForm(linkId = null) {
+        const it = items.find(x => x.id === state.detailId);
+        if (!it) return;
+        state.editingLinkId = linkId;
+        const target = linkId ? (it.links || []).find(l => l.id === linkId) : null;
+        document.getElementById('inlineLinkFormTitle').textContent = target ? 'リンクを編集（差し替え）' : '新しいリンクを追加';
+        document.getElementById('inlineLinkLabel').value = target ? target.label : ((it.links && it.links.length) ? 'サポート・関連' : '取扱説明書');
+        document.getElementById('inlineLinkUrl').value = target ? target.url : '';
+        document.getElementById('inlineLinkForm').classList.remove('hidden');
+        document.getElementById('inlineLinkUrl').focus();
+      }
+
+      function closeInlineLinkForm() {
+        state.editingLinkId = null;
+        document.getElementById('inlineLinkForm').classList.add('hidden');
+      }
+
       function openDetail(id) {
         const it = items.find(x => x.id === id);
         if (!it) return;
         state.detailId = id;
+        closeInlineLinkForm();
+
         const cat = CATEGORIES[it.category] || CATEGORIES.appliance;
         const st = STATUS_MAP[it.status] || STATUS_MAP.active;
         const wInfo = getWarrantyInfo(it.warrantyUntil);
@@ -1291,30 +1512,15 @@ JSONスキーマ:
         if (it.photo) { document.getElementById('detailPhoto').src = it.photo; pw.classList.remove('hidden'); }
         else pw.classList.add('hidden');
 
-        // Links
-        const mUrl = safeUrl(it.manualUrl);
-        const sUrl = safeUrl(it.supportUrl);
-        let linksHtml = '';
-        if (mUrl) {
-          linksHtml += `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-tele-cyan text-[#0b0e13] hover:bg-sky-300 text-xs font-bold transition">
-            <i data-lucide="book-open" class="w-4 h-4"></i>公式取扱説明書を開く
-          </a>`;
-        } else {
-          linksHtml += `<div class="flex-1 px-3 py-2 bg-tele-bg border border-dashed border-tele-border text-xs text-tele-muted text-center">取扱説明書URL 未登録（編集から追加できます）</div>`;
-        }
-        if (sUrl) {
-          linksHtml += `<a href="${esc(sUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-tele-panel hover:bg-tele-border border border-tele-border text-tele-text text-xs font-bold transition">
-            <i data-lucide="external-link" class="w-3.5 h-3.5 text-tele-cyan"></i>サポート・商品ページ
-          </a>`;
-        }
-        document.getElementById('detailLinksBar').innerHTML = linksHtml;
-
         document.getElementById('detailModelText').textContent = it.model || '—';
         document.getElementById('detailSerialText').textContent = it.serial || '—';
         document.getElementById('btnDetailCopyModel').classList.toggle('hidden', !it.model);
         document.getElementById('btnDetailCopySerial').classList.toggle('hidden', !it.serial);
 
-        // Meta grid
+        document.getElementById('btnSearchOfficialManual').href = buildManualSearchUrl(it);
+        renderDetailPdfs(it);
+        renderDetailLinks(it);
+
         const elapsed = calcElapsed(it.purchaseDate, it.mfgYear);
         const metas = [];
         if (it.purchaseDate) metas.push({ k: 'PURCHASED / 購入日', v: `${it.purchaseDate}${elapsed ? ` (${elapsed})` : ''}` });
@@ -1329,7 +1535,6 @@ JSONスキーマ:
           `<div class="bg-tele-bg border border-tele-border p-2"><div class="text-[10px] font-mono text-tele-muted">${m.k}</div><div class="text-xs font-semibold text-tele-text mt-0.5 break-words">${esc(m.v)}</div></div>`
         ).join('');
 
-        // Consumables
         const cw = document.getElementById('detailConsumablesWrap');
         if (it.consumables.length) {
           cw.classList.remove('hidden');
@@ -1340,20 +1545,15 @@ JSONスキーマ:
               <button type="button" data-copy-cons="${esc(code)}" class="px-2 py-0.5 border border-amber-500/50 text-amber-300 hover:bg-amber-500/20 text-[10px] font-mono font-bold shrink-0">コピー</button>
             </div>`;
           }).join('');
-        } else {
-          cw.classList.add('hidden');
-        }
+        } else cw.classList.add('hidden');
 
-        // Notes
         document.getElementById('detailNotesWrap').classList.toggle('hidden', !it.notes);
         document.getElementById('detailNotes').textContent = it.notes || '';
 
-        // Maintenance logs
         document.getElementById('logDateInput').value = todayStr();
         document.getElementById('logTextInput').value = '';
         renderDetailLogs(it);
 
-        // Pin button
         const pb = document.getElementById('btnDetailPin');
         pb.className = `inline-flex items-center gap-1 px-3 py-2 border text-xs font-bold ${it.pinned ? 'border-amber-500 bg-amber-500/20 text-amber-300' : 'border-tele-border bg-tele-surface text-tele-muted'}`;
         pb.textContent = it.pinned ? '★ ピン留め中' : '☆ ピン留め';
@@ -1447,6 +1647,12 @@ JSONスキーマ:
 
         document.getElementById('cardsGrid').addEventListener('click', e => {
           if (e.target.closest('[data-stop-card]')) return;
+          const pdfBtn = e.target.closest('[data-open-pdf]');
+          if (pdfBtn) {
+            e.stopPropagation();
+            openLocalPdf(pdfBtn.dataset.openPdf);
+            return;
+          }
           const cb = e.target.closest('[data-copy-model]');
           if (cb) {
             e.stopPropagation();
@@ -1573,7 +1779,91 @@ JSONスキーマ:
           document.getElementById('btnRemovePhoto').classList.add('hidden');
         });
 
-        // Detail
+        // Detail: PDF upload, open, delete
+        document.getElementById('detailPdfInput').addEventListener('change', async e => {
+          const files = Array.from(e.target.files || []);
+          e.target.value = '';
+          if (!files.length || !state.detailId) return;
+          const it = items.find(x => x.id === state.detailId);
+          if (!it) return;
+          try {
+            for (const f of files) {
+              await savePdfRecord(it.id, f);
+            }
+            it.updatedAt = todayStr();
+            saveItems();
+            renderDetailPdfs(it);
+            renderCards();
+            showToast(`PDFを${files.length}件ローカル保存しました！`);
+          } catch (err) {
+            showToast('PDFの保存に失敗しました');
+          }
+        });
+        document.getElementById('detailPdfList').addEventListener('click', e => {
+          const ob = e.target.closest('[data-open-pdf]');
+          if (ob) { openLocalPdf(ob.dataset.openPdf); return; }
+          const db = e.target.closest('[data-del-pdf]');
+          if (db) {
+            const pdfId = db.dataset.delPdf;
+            openConfirm('ローカルPDFを削除', 'この端末から保存済みPDFを削除しますか？', async () => {
+              await deletePdfRecord(pdfId);
+              const it = items.find(x => x.id === state.detailId);
+              if (it) renderDetailPdfs(it);
+              renderCards();
+              showToast('ローカルPDFを削除しました');
+            });
+          }
+        });
+
+        // Detail: Inline Links add/edit/delete
+        document.getElementById('btnToggleAddLink').addEventListener('click', () => openInlineLinkForm(null));
+        document.getElementById('btnCancelInlineLink').addEventListener('click', closeInlineLinkForm);
+        document.getElementById('btnPasteInlineUrl').addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(t => { document.getElementById('inlineLinkUrl').value = t.trim(); showToast('URLを貼り付けました'); })
+              .catch(() => showToast('手動でペーストしてください'));
+          } else showToast('手動でペーストしてください');
+        });
+        document.getElementById('btnSaveInlineLink').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId); if (!it) return;
+          const label = document.getElementById('inlineLinkLabel').value.trim() || '取扱説明書';
+          const url = document.getElementById('inlineLinkUrl').value.trim();
+          if (!safeUrl(url)) { showToast('https:// から始まる正しいURLを入力してください'); return; }
+          it.links = it.links || [];
+          if (state.editingLinkId) {
+            const target = it.links.find(l => l.id === state.editingLinkId);
+            if (target) { target.label = label; target.url = url; }
+            showToast('リンクを更新しました');
+          } else {
+            it.links.push({ id: 'lnk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), label, url });
+            showToast('リンクを追加しました');
+          }
+          it.manualUrl = it.links[0] ? it.links[0].url : '';
+          it.supportUrl = it.links[1] ? it.links[1].url : '';
+          it.updatedAt = todayStr();
+          saveItems();
+          closeInlineLinkForm();
+          renderDetailLinks(it);
+          renderCards();
+        });
+        document.getElementById('detailLinksList').addEventListener('click', e => {
+          const eb = e.target.closest('[data-edit-link]');
+          if (eb) { openInlineLinkForm(eb.dataset.editLink); return; }
+          const db = e.target.closest('[data-del-link]');
+          if (db) {
+            const it = items.find(x => x.id === state.detailId); if (!it) return;
+            it.links = (it.links || []).filter(l => l.id !== db.dataset.delLink);
+            it.manualUrl = it.links[0] ? it.links[0].url : '';
+            it.supportUrl = it.links[1] ? it.links[1].url : '';
+            it.updatedAt = todayStr();
+            saveItems();
+            renderDetailLinks(it);
+            renderCards();
+            showToast('リンクを削除しました');
+          }
+        });
+
+        // Detail general
         document.getElementById('btnCloseDetail').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
         document.getElementById('btnDetailCopyModel').addEventListener('click', () => {
           const it = items.find(x => x.id === state.detailId);
@@ -1617,7 +1907,8 @@ JSONスキーマ:
         });
         document.getElementById('btnDetailDelete').addEventListener('click', () => {
           const it = items.find(x => x.id === state.detailId); if (!it) return;
-          openConfirm('アイテムを削除', `「${it.name}」を削除しますか？`, () => {
+          openConfirm('アイテムを削除', `「${it.name}」と紐づくローカルPDFを削除しますか？`, async () => {
+            await deletePdfsForItem(it.id);
             items = items.filter(x => x.id !== it.id); saveItems();
             document.getElementById('detailModal').classList.add('hidden');
             updateLocationFilterOptions(); renderCards(); showToast('削除しました');
@@ -1634,35 +1925,39 @@ JSONスキーマ:
       }
 
       // Init
-      items = loadItems();
-      bindEvents();
-      renderCategoryTabs();
-      updateLocationFilterOptions();
-      renderCards();
-      switchView('inventory');
+      async function init() {
+        items = loadItems();
+        bindEvents();
+        renderCategoryTabs();
+        updateLocationFilterOptions();
+        await loadAllPdfMeta();
+        renderCards();
+        switchView('inventory');
 
-      // iPhone Shortcut / URL action support (?action=import-json)
-      try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('action') === 'import-json') {
-          switchView('import');
-          if (navigator.clipboard && navigator.clipboard.readText) {
-            navigator.clipboard.readText().then(txt => {
-              if (txt && (txt.trim().startsWith('{') || txt.trim().startsWith('['))) {
-                document.getElementById('jsonPasteArea').value = txt;
-                showToast('クリップボードのJSONを読み込みました。「取込」を押してください');
-              }
-            }).catch(() => {});
+        // iPhone Shortcut / URL action support (?action=import-json)
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('action') === 'import-json') {
+            switchView('import');
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(txt => {
+                if (txt && (txt.trim().startsWith('{') || txt.trim().startsWith('['))) {
+                  document.getElementById('jsonPasteArea').value = txt;
+                  showToast('クリップボードのJSONを読み込みました。「取込」を押してください');
+                }
+              }).catch(() => {});
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
 
-      // Service Worker
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          });
+        }
       }
+
+      init();
     })();
   </script>
 </body>
