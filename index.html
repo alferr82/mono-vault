@@ -103,69 +103,55 @@
   </header>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-2.5 sm:py-4 space-y-3">
 
     <!-- ==================== VIEW 1: INVENTORY ==================== -->
-    <section id="view-inventory" class="app-view space-y-4">
-      <!-- KPI Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-        <div class="bg-tele-surface border border-tele-border p-3">
-          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">ACTIVE ITEMS</div>
-          <div class="text-2xl font-mono font-bold tabular-nums text-tele-text mt-1" id="kpiActive">0</div>
+    <section id="view-inventory" class="app-view space-y-2.5">
+      <!-- Compact 1-Line Summary Bar -->
+      <div class="bg-tele-surface border border-tele-border px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-mono">
+        <div class="flex items-center gap-1.5 text-tele-muted">
+          <span>全</span><span class="font-bold tabular-nums text-tele-text" id="kpiActive">0</span><span>件</span>
         </div>
-        <div class="bg-tele-surface border border-rose-500/40 p-3 col-span-2 sm:col-span-1">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10px] font-mono text-rose-300 uppercase tracking-wider">SUBS / 月額換算</span>
-            <span class="text-[10px] font-mono text-tele-muted" id="kpiSubsCount">0件</span>
-          </div>
-          <div class="text-2xl font-mono font-bold tabular-nums text-rose-400 mt-1" id="kpiSubsMonthly">¥0</div>
-        </div>
-        <div class="bg-tele-surface border border-tele-border p-3">
-          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">LOCAL PDFS</div>
-          <div class="text-2xl font-mono font-bold tabular-nums text-emerald-400 mt-1" id="kpiLocalPdfs">0</div>
-        </div>
-        <div class="bg-tele-surface border border-tele-border p-3">
-          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">WEB LINKS</div>
-          <div class="text-2xl font-mono font-bold tabular-nums text-tele-cyan mt-1" id="kpiManuals">0</div>
-        </div>
-        <div class="bg-tele-surface border border-tele-border p-3">
-          <div class="text-[10px] font-mono text-tele-muted uppercase tracking-wider">CONSUMABLES</div>
-          <div class="text-2xl font-mono font-bold tabular-nums text-amber-400 mt-1" id="kpiConsumables">0</div>
-        </div>
+        <button id="kpiSubsBtn" type="button" class="flex items-center gap-1 text-tele-muted hover:text-rose-300 transition" title="サブスク一覧を表示">
+          <span>サブスク</span>
+          <span class="font-bold tabular-nums text-rose-400" id="kpiSubsMonthly">¥0</span><span class="text-[10px]">/月</span>
+          <span class="text-[10px] text-tele-muted" id="kpiSubsCount">(0)</span>
+        </button>
       </div>
 
       <!-- Filter Panel -->
-      <div class="bg-tele-surface border border-tele-border p-3 space-y-2.5">
+      <div class="bg-tele-surface border border-tele-border p-2.5 space-y-2">
         <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <div class="relative sm:col-span-5">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
             <i data-lucide="search" class="w-4 h-4 text-tele-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="searchInput" type="search" placeholder="製品名・型番・メーカー・消耗品・メモで検索..." class="w-full pl-8 pr-3 py-2 bg-tele-bg border border-tele-border text-tele-text placeholder-tele-muted focus:outline-none focus:border-amber-500" />
+            <input id="searchInput" type="search" placeholder="製品名・型番・メーカー・メモで検索..." class="w-full pl-8 pr-3 py-1.5 bg-tele-bg border border-tele-border text-tele-text placeholder-tele-muted focus:outline-none focus:border-amber-500" />
           </div>
-          <div class="sm:col-span-3">
-            <select id="locationFilter" aria-label="設置場所絞り込み" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
-              <option value="all">すべての場所</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <select id="statusFilter" aria-label="ステータス絞り込み" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
-              <option value="active_all">使用中・保管中</option>
-              <option value="all">全ステータス</option>
-              <option value="active">使用中のみ</option>
-              <option value="stored">保管中</option>
-              <option value="selling">売却・処分予定</option>
-              <option value="disposed">手放し済</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <select id="sortSelect" aria-label="並び替え" class="w-full px-2.5 py-2 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
-              <option value="pinned_updated">ピン・更新順</option>
-              <option value="purchase_desc">新しい順</option>
-              <option value="purchase_asc">古い順</option>
-              <option value="name_asc">製品名順</option>
-              <option value="maker_asc">メーカー順</option>
-            </select>
-          </div>
+          <button id="btnToggleFilters" type="button" aria-expanded="false" aria-controls="advancedFilters" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-tele-bg hover:bg-tele-panel border border-tele-border text-tele-muted hover:text-tele-text text-xs font-semibold transition">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>絞り込み</span>
+            <span id="filterActiveDot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          </button>
+        </div>
+        <div id="advancedFilters" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
+          <select id="locationFilter" aria-label="設置場所絞り込み" class="w-full px-2.5 py-1.5 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
+            <option value="all">すべての場所</option>
+          </select>
+          <select id="statusFilter" aria-label="ステータス絞り込み" class="w-full px-2.5 py-1.5 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
+            <option value="active_all">使用中・保管中</option>
+            <option value="all">全ステータス</option>
+            <option value="active">使用中のみ</option>
+            <option value="stored">保管中</option>
+            <option value="selling">売却・処分予定</option>
+            <option value="disposed">手放し済</option>
+          </select>
+          <select id="sortSelect" aria-label="並び替え" class="w-full px-2.5 py-1.5 bg-tele-bg border border-tele-border text-tele-text focus:outline-none focus:border-amber-500">
+            <option value="pinned_updated">ピン・更新順</option>
+            <option value="purchase_desc">新しい順</option>
+            <option value="purchase_asc">古い順</option>
+            <option value="name_asc">製品名順</option>
+            <option value="maker_asc">メーカー順</option>
+          </select>
         </div>
         <div id="activeFilterNotice" class="hidden flex items-center justify-between text-xs bg-tele-bg border border-tele-cyan/40 px-2.5 py-1.5 text-tele-cyan">
           <span id="activeFilterText"></span>
@@ -1077,7 +1063,12 @@ JSONスキーマ:
         if (!val) { showToast('コピーする値がありません'); return; }
         const fallback = () => {
           const ta = document.createElement('textarea');
-          ta.value = val; document.body.appendChild(ta); ta.select();
+          ta.value = val;
+          ta.readOnly = true;
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, val.length);
           try { document.execCommand('copy'); showToast(`${label || 'テキスト'}「${val}」をコピーしました`); }
           catch (e) { showToast('コピーに失敗しました'); }
           ta.remove();
@@ -1297,16 +1288,21 @@ JSONスキーマ:
         const activeItems = items.filter(i => i.status === 'active' || i.status === 'stored');
         const activeSubs = items.filter(i => i.category === 'subscription' && (i.status === 'active' || i.status === 'selling'));
         const subsMonthlyTotal = activeSubs.reduce((sum, s) => sum + calcMonthlyCost(s), 0);
-        const localPdfCount = Object.values(pdfMetaMap).reduce((s, arr) => s + arr.length, 0);
-        const manuals = items.filter(i => (i.links || []).some(l => safeUrl(l.url))).length;
-        const consumables = items.filter(i => i.consumables.length > 0).length;
 
         document.getElementById('kpiActive').textContent = activeItems.length;
         document.getElementById('kpiSubsMonthly').textContent = `¥${subsMonthlyTotal.toLocaleString()}`;
-        document.getElementById('kpiSubsCount').textContent = `${activeSubs.length}件契約中`;
-        document.getElementById('kpiLocalPdfs').textContent = localPdfCount;
-        document.getElementById('kpiManuals').textContent = manuals;
-        document.getElementById('kpiConsumables').textContent = consumables;
+        document.getElementById('kpiSubsCount').textContent = `(${activeSubs.length})`;
+      }
+
+      function updateFilterToggleUI() {
+        const isCustom = state.location !== 'all' || state.status !== 'active_all' || state.sort !== 'pinned_updated';
+        const dot = document.getElementById('filterActiveDot');
+        const btn = document.getElementById('btnToggleFilters');
+        if (dot) dot.classList.toggle('hidden', !isCustom);
+        if (btn) {
+          btn.classList.toggle('border-amber-500/70', isCustom);
+          btn.classList.toggle('text-amber-300', isCustom);
+        }
       }
 
       function renderCategoryTabs() {
@@ -1397,11 +1393,11 @@ JSONスキーマ:
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>ローカルPDF${localPdfs.length > 1 ? ` (${localPdfs.length})` : ''}
             </button>`;
           } else if (mUrl) {
-            actionBtn = `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 ${isSub ? 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/60 text-rose-300' : 'bg-tele-cyan/15 hover:bg-tele-cyan/25 border-tele-cyan/60 text-tele-cyan'} border text-xs font-bold shrink-0 transition">
+            actionBtn = `<a href="${esc(mUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" data-auto-copy-model="${!isSub && it.model ? esc(it.model) : ''}" class="inline-flex items-center gap-1 px-2.5 py-1.5 ${isSub ? 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/60 text-rose-300' : 'bg-tele-cyan/15 hover:bg-tele-cyan/25 border-tele-cyan/60 text-tele-cyan'} border text-xs font-bold shrink-0 transition">
               <i data-lucide="${isSub ? 'external-link' : 'book-open'}" class="w-3.5 h-3.5"></i>${isSub ? '管理・解約' : '取説を開く'}
             </a>`;
           } else {
-            actionBtn = `<a href="${esc(buildManualSearchUrl(it))}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 px-2 py-1.5 bg-tele-bg hover:bg-tele-panel border border-tele-border text-tele-muted text-[11px] font-semibold shrink-0 transition">
+            actionBtn = `<a href="${esc(buildManualSearchUrl(it))}" target="_blank" rel="noopener noreferrer" data-stop-card="1" data-auto-copy-model="${!isSub && it.model ? esc(it.model) : ''}" class="inline-flex items-center gap-1 px-2 py-1.5 bg-tele-bg hover:bg-tele-panel border border-tele-border text-tele-muted text-[11px] font-semibold shrink-0 transition">
               <i data-lucide="search" class="w-3 h-3"></i>${isSub ? '管理ページ検索' : '取説を検索'}
             </a>`;
           }
@@ -1794,6 +1790,7 @@ JSONスキーマ:
           el.innerHTML = '<p class="text-[11px] text-tele-muted">Webリンクはまだ登録されていません。「リンク追加」から登録できます。</p>';
           return;
         }
+        const autoCopyAttr = it.category !== 'subscription' && it.model ? ` data-auto-copy-model="${esc(it.model)}"` : '';
         el.innerHTML = list.map(l => {
           const u = safeUrl(l.url);
           return `<div class="flex items-center justify-between gap-2 bg-tele-surface border border-tele-border px-2.5 py-2">
@@ -1802,7 +1799,7 @@ JSONスキーマ:
               <div class="text-[10px] font-mono text-tele-muted truncate">${esc(l.url)}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-tele-cyan/20 border border-tele-cyan/60 text-tele-cyan text-[11px] font-bold hover:bg-tele-cyan/30">開く</a>` : ''}
+              ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"${autoCopyAttr} class="px-2.5 py-1 bg-tele-cyan/20 border border-tele-cyan/60 text-tele-cyan text-[11px] font-bold hover:bg-tele-cyan/30">開く</a>` : ''}
               <button type="button" data-edit-link="${esc(l.id)}" class="p-1.5 border border-tele-border text-tele-muted hover:text-white" title="URLを編集"><i data-lucide="pencil" class="w-3 h-3"></i></button>
               <button type="button" data-del-link="${esc(l.id)}" class="p-1.5 text-tele-muted hover:text-rose-400" title="リンクを削除"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
             </div>
@@ -1997,19 +1994,33 @@ JSONスキーマ:
       function bindEvents() {
         document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
+        document.getElementById('kpiSubsBtn').addEventListener('click', () => {
+          state.catTab = 'subscription';
+          renderCategoryTabs(); renderCards();
+        });
+        document.getElementById('btnToggleFilters').addEventListener('click', () => {
+          const panel = document.getElementById('advancedFilters');
+          const btn = document.getElementById('btnToggleFilters');
+          const open = panel.classList.toggle('hidden') === false;
+          btn.setAttribute('aria-expanded', String(open));
+        });
         document.getElementById('categoryTabs').addEventListener('click', e => {
           const b = e.target.closest('[data-cat-tab]'); if (!b) return;
           state.catTab = b.dataset.catTab;
           renderCategoryTabs(); renderCards();
         });
         document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderCards(); });
-        document.getElementById('locationFilter').addEventListener('change', e => { state.location = e.target.value; renderCards(); });
-        document.getElementById('statusFilter').addEventListener('change', e => { state.status = e.target.value; renderCards(); });
-        document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderCards(); });
+        document.getElementById('locationFilter').addEventListener('change', e => { state.location = e.target.value; updateFilterToggleUI(); renderCards(); });
+        document.getElementById('statusFilter').addEventListener('change', e => { state.status = e.target.value; updateFilterToggleUI(); renderCards(); });
+        document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; updateFilterToggleUI(); renderCards(); });
         document.getElementById('btnClearExtraFilter').addEventListener('click', () => { state.extraFilter = null; renderCards(); });
 
         document.getElementById('cardsGrid').addEventListener('click', e => {
-          if (e.target.closest('[data-stop-card]')) return;
+          const stopEl = e.target.closest('[data-stop-card]');
+          if (stopEl) {
+            if (stopEl.dataset.autoCopyModel) copyText(stopEl.dataset.autoCopyModel, '型番');
+            return;
+          }
           const pdfBtn = e.target.closest('[data-open-pdf]');
           if (pdfBtn) {
             e.stopPropagation();
@@ -2238,7 +2249,16 @@ JSONスキーマ:
           renderDetailLinks(it);
           renderCards();
         });
+        document.getElementById('btnSearchOfficialManual').addEventListener('click', () => {
+          const it = items.find(x => x.id === state.detailId);
+          if (it && it.category !== 'subscription' && it.model) copyText(it.model, '型番');
+        });
         document.getElementById('detailLinksList').addEventListener('click', e => {
+          const openLink = e.target.closest('[data-auto-copy-model]');
+          if (openLink && openLink.dataset.autoCopyModel) {
+            copyText(openLink.dataset.autoCopyModel, '型番');
+            return;
+          }
           const eb = e.target.closest('[data-edit-link]');
           if (eb) { openInlineLinkForm(eb.dataset.editLink); return; }
           const db = e.target.closest('[data-del-link]');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mono-vault-v1.2';
+const CACHE_NAME = 'mono-vault-v1.2.2';
 const CORE_ASSETS = [
   './',
   './index.html',
